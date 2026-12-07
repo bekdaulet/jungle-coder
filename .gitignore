@@ -1,0 +1,14 @@
+# signing secrets: never publish
+*.jks
+*.keystore
+signing.pass
+signing.env
+
+# build outputs (APKs are attached to GitHub Releases instead)
+build/
+*.apk
+*.aab
+*.idsig
+
+.DS_Store
+.claude/

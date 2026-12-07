@@ -1,0 +1,1903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#16a34a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Jungle Coder — 100 Levels</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+  :root {
+    --bg-dark: #064e3b;
+    --panel: #0f172a;
+    --panel-light: #1e293b;
+    --accent: #22c55e;
+    --gold: #facc15;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --danger: #ef4444;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; height: 100%; width: 100%;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: linear-gradient(135deg, #064e3b, #022c22);
+    color: var(--text); overflow: hidden;
+  }
+  .app { display: flex; flex-direction: column; height: 100vh; width: 100vw; }
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 14px; background: rgba(15, 23, 42, 0.94);
+    border-bottom: 2px solid #16a34a; gap: 10px; flex-shrink: 0;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.12rem; }
+  .badge {
+    background: #16a34a; color: #fff; padding: 6px 12px; border-radius: 999px;
+    font-size: 0.85rem; font-weight: 700; cursor: pointer; border: none;
+  }
+  .header-btns { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    border: none; border-radius: 10px; padding: 8px 13px; font-weight: 700;
+    cursor: pointer; font-size: 0.9rem; transition: transform 0.08s;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn:active { transform: scale(0.95); }
+  .btn-primary { background: #22c55e; color: #052e16; }
+  .btn-secondary { background: #334155; color: #f8fafc; }
+  .btn-gold { background: #facc15; color: #422006; }
+  .btn-danger { background: #ef4444; color: #fff; }
+
+  main {
+    flex: 1; display: grid; grid-template-columns: minmax(320px, 1.05fr) 1fr;
+    gap: 12px; padding: 12px; min-height: 0; overflow: hidden;
+  }
+  @media (max-width: 820px) {
+    main { grid-template-columns: 1fr; grid-template-rows: minmax(0, 0.85fr) minmax(0, 1.15fr); }
+  }
+  .stage-card, .editor-card {
+    background: rgba(15, 23, 42, 0.9); border: 1px solid #334155;
+    border-radius: 16px; display: flex; flex-direction: column;
+    overflow: hidden; min-height: 0;
+  }
+  .stage-top {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 12px; background: #1e293b; font-size: 0.9rem; gap: 8px;
+  }
+  .board-wrap {
+    flex: 1; display: flex; align-items: center; justify-content: center;
+    padding: 10px; min-height: 0; position: relative;
+    container-type: size;
+  }
+  #board {
+    display: grid; grid-template-columns: repeat(8, minmax(0, 1fr));
+    grid-template-rows: repeat(8, minmax(0, 1fr)); container-type: size;
+    width: min(100%, 66vh); aspect-ratio: 1 / 1;
+    width: min(100cqw, 100cqh);
+    background: #14532d; border: 4px solid #22c55e; border-radius: 14px;
+    overflow: hidden; position: relative; box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+  }
+  .cell {
+    position: relative; border: 1px solid rgba(255,255,255,0.06);
+    display: flex; align-items: center; justify-content: center; user-select: none;
+  }
+  .cell.grass-a { background: #22c55e; }
+  .cell.grass-b { background: #16a34a; }
+  .cell.water {
+    background: linear-gradient(135deg, #0284c7, #38bdf8);
+    animation: ripple 2.4s infinite alternate ease-in-out;
+  }
+  @keyframes ripple { from { filter: brightness(0.95); } to { filter: brightness(1.12); } }
+  .banana {
+    font-size: clamp(18px, 3.6vh, 32px); font-size: min(32px, 8.5cqw);
+    animation: floaty 1.6s infinite ease-in-out;
+    filter: drop-shadow(0 3px 3px rgba(0,0,0,0.35));
+  }
+  @keyframes floaty {
+    0%, 100% { transform: translateY(0px) rotate(-6deg); }
+    50% { transform: translateY(-4px) rotate(6deg); }
+  }
+  .prop { font-size: clamp(18px, 3.8vh, 34px); font-size: min(34px, 9cqw); filter: drop-shadow(0 2px 2px rgba(0,0,0,0.35)); }
+  #monkey {
+    position: absolute; width: 12.5%; height: 12.5%;
+    display: flex; align-items: center; justify-content: center;
+    transition: left 0.22s ease, top 0.22s ease, transform 0.18s ease;
+    z-index: 10; pointer-events: none;
+  }
+  #monkey svg { width: 92%; height: 92%; filter: drop-shadow(0 4px 4px rgba(0,0,0,0.45)); }
+  .status-bar {
+    padding: 8px 12px; background: #1e293b; font-size: 0.88rem;
+    min-height: 40px; display: flex; align-items: center; justify-content: space-between;
+    border-top: 1px solid #334155; gap: 8px;
+  }
+  .status-msg.err { color: #fca5a5; font-weight: 700; }
+  .status-msg.ok { color: #86efac; font-weight: 700; }
+
+  .tap-bar {
+    display: flex; flex-wrap: wrap; gap: 7px; padding: 10px;
+    background: #1e293b; border-bottom: 1px solid #334155;
+    align-items: center;
+  }
+  .chip {
+    background: #0f172a; color: #e2e8f0; border: 1px solid #475569;
+    border-radius: 9px; padding: 8px 12px; font-family: ui-monospace, monospace;
+    font-size: 0.88rem; font-weight: 700; cursor: pointer; position: relative;
+  }
+  .chip:active { background: #22c55e; color: #052e16; border-color: #22c55e; }
+  .chip.ctrl { border-color: #facc15; color: #fef08a; }
+  .chip.act { border-color: #38bdf8; color: #bae6fd; }
+  .chip.is-new {
+    box-shadow: 0 0 0 2px #facc15, 0 0 12px rgba(250,204,21,0.55);
+  }
+  .new-pill {
+    position: absolute; top: -7px; right: -6px;
+    background: #facc15; color: #422006; font-size: 0.62rem;
+    font-family: system-ui, sans-serif; font-weight: 900;
+    padding: 1px 5px; border-radius: 999px;
+  }
+
+  .code-area-wrap { flex: 1; display: flex; position: relative; min-height: 0; background: #0b1220; }
+  #codeInput {
+    flex: 1; width: 100%; height: 100%; background: transparent; color: #e2e8f0;
+    border: none; outline: none; resize: none; padding: 14px;
+    font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+    font-size: 1.06rem; line-height: 1.55; tab-size: 2;
+  }
+  .editor-footer {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 12px; background: #1e293b; border-top: 1px solid #334155; gap: 8px;
+  }
+
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(2, 6, 23, 0.84);
+    display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #0f172a; border: 2px solid #22c55e; border-radius: 18px;
+    width: min(860px, 96vw); max-height: 90vh; display: flex; flex-direction: column;
+    overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.65);
+  }
+  .modal-head {
+    padding: 13px 16px; background: #1e293b; display: flex;
+    justify-content: space-between; align-items: center;
+  }
+  .modal-body { padding: 16px; overflow-y: auto; }
+  .world-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .wtab {
+    padding: 6px 10px; border-radius: 8px; background: #1e293b; color: #cbd5e1;
+    border: 1px solid #334155; cursor: pointer; font-weight: 700; font-size: 0.82rem;
+  }
+  .wtab.active { background: #22c55e; color: #052e16; border-color: #22c55e; }
+  .lvl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 10px; }
+  .lvl-tile {
+    background: #1e293b; border: 1px solid #334155; border-radius: 12px;
+    padding: 10px; cursor: pointer; text-align: left; color: #f8fafc;
+  }
+  .lvl-tile.current { border-color: #facc15; box-shadow: 0 0 0 2px rgba(250,204,21,0.3); }
+  .lvl-tile.locked { opacity: 0.45; cursor: not-allowed; }
+  .stars { color: #facc15; font-size: 0.95rem; margin-top: 4px; }
+
+  /* Tutorial Card */
+  .tut-badge {
+    display: inline-block; background: #facc15; color: #422006;
+    font-weight: 900; font-size: 0.78rem; padding: 4px 10px; border-radius: 999px;
+    margin-bottom: 10px; letter-spacing: 0.4px;
+  }
+  .tut-code {
+    background: #020617; border: 1px solid #334155; border-radius: 12px;
+    padding: 12px 14px; font-family: ui-monospace, Consolas, monospace;
+    color: #86efac; font-size: 1rem; white-space: pre; margin: 12px 0 18px;
+    overflow-x: auto;
+  }
+
+  /* Settings */
+  .setting-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 0; border-bottom: 1px solid #1e293b; gap: 12px;
+  }
+  .lang-group { display: flex; gap: 8px; flex-wrap: wrap; }
+  .lang-btn {
+    padding: 8px 14px; border-radius: 10px; border: 2px solid #334155;
+    background: #1e293b; color: #e2e8f0; font-weight: 800; cursor: pointer;
+  }
+  .lang-btn.active { border-color: #22c55e; background: #14532d; color: #fff; }
+  .cell .door { font-size: clamp(18px, 3.6vh, 32px); font-size: min(32px, 8.5cqw); filter: drop-shadow(0 2px 3px rgba(0,0,0,0.45)); }
+  #monkey svg { overflow: visible; }
+  #dirArrow { transform-origin: 50px 50px; transition: transform 0.18s ease; }
+  .status-msg.warn { color: #fde047; font-weight: 700; }
+  .chip.edit { border-color: #64748b; color: #cbd5e1; background: #1e293b; }
+  .chip.edit.active { border-color: #22c55e; color: #bbf7d0; }
+  .chip-sep { flex-basis: 100%; height: 0; }
+  .tap-bar.disabled .chip { opacity: 0.45; pointer-events: none; }
+  .gutter {
+    width: 2.6em; flex-shrink: 0; overflow: hidden; padding: 14px 0; text-align: right;
+    font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; font-size: 1.06rem; line-height: 1.55;
+    color: #475569; background: #0a101c; border-right: 1px solid #1e293b; user-select: none;
+  }
+  .gutter div { padding-right: 6px; height: 1.55em; }
+  .gutter div.on { color: #052e16; background: #facc15; font-weight: 800; }
+  .gutter div.err { color: #fff; background: #ef4444; font-weight: 800; }
+  #codeInput { white-space: pre; overflow: auto; }
+  .line-now { color: #facc15; font-weight: 800; font-family: ui-monospace, monospace; font-size: 0.9rem; min-width: 5.5em; }
+  .gate-input {
+    width: 100%; font-size: 1.4rem; padding: 10px 12px; border-radius: 10px; border: 2px solid #334155;
+    background: #020617; color: #f8fafc; margin: 10px 0 6px; text-align: center;
+  }
+  @media (max-width: 600px) {
+    header { padding: 6px 8px; }
+    .brand { font-size: 0.95rem; }
+    .btn { padding: 7px 9px; font-size: 0.82rem; }
+    .chip { padding: 7px 9px; font-size: 0.8rem; }
+    .tap-bar { gap: 5px; padding: 7px; max-height: 24vh; overflow-y: auto; }
+    .chip.edit { order: -2; } .chip-sep { order: -1; }
+  }
+  /* Phones in landscape: one scrolling row of chips so the code stays visible */
+  @media (max-height: 520px) {
+    header { padding: 4px 8px; }
+    .btn { padding: 6px 9px; font-size: 0.8rem; }
+    main { gap: 8px; padding: 8px; }
+    .stage-top, .status-bar, .editor-footer { padding: 4px 8px; min-height: 0; font-size: 0.8rem; }
+    .board-wrap { padding: 4px; }
+    .tap-bar { flex-wrap: wrap; overflow-x: hidden; overflow-y: auto; max-height: 30vh; padding: 5px; gap: 4px; }
+    .chip { padding: 5px 7px; font-size: 0.76rem; white-space: nowrap; flex-shrink: 0; }
+    .chip-sep { display: none; }
+    .chip.edit { order: 0; }
+    .new-pill { top: -4px; }
+    #codeInput, .gutter { font-size: 0.92rem; padding-top: 8px; padding-bottom: 8px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <span id="appTitle">🐵 Jungle Coder</span>
+      <button class="badge" id="levelMapBtn">Level 1 / 100 ▾</button>
+    </div>
+    <div class="header-btns">
+      <span id="totalStars" style="font-weight:700;color:#facc15;">⭐ 0 / 300</span>
+      <button class="btn btn-gold" id="tutorialBtn">📖 Tutorial</button>
+      <button class="btn btn-secondary" id="hintBtn">💡 Hint</button>
+      <button class="btn btn-secondary" id="settingsBtn">⚙️ Settings</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="stage-card">
+      <div class="stage-top">
+        <strong id="levelTitle">...</strong>
+        <span id="parLabel" style="color:#94a3b8;white-space:nowrap;">Par: 1</span>
+      </div>
+      <div class="board-wrap"><div id="board"></div></div>
+      <div class="status-bar">
+        <span id="statusMsg" class="status-msg">...</span>
+        <span id="bananaCount" style="font-weight:700;color:#facc15;white-space:nowrap;">🍌 0</span>
+      </div>
+    </section>
+
+    <section class="editor-card">
+      <div class="tap-bar" id="tapBar"></div>
+      <div class="code-area-wrap">
+        <div class="gutter" id="gutter" aria-hidden="true"></div>
+        <textarea id="codeInput" wrap="off" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
+      </div>
+      <div class="editor-footer">
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button class="btn btn-secondary" id="clearBtn">Clear</button>
+          <button class="btn btn-secondary" id="resetBtn">↺ Reset</button>
+          <span class="line-now" id="lineNow"></span>
+        </div>
+        <button class="btn btn-primary" id="runBtn" style="padding:10px 24px;font-size:1.02rem;">▶ RUN</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Tutorial Modal -->
+<div class="modal-backdrop" id="tutModal">
+  <div class="modal" style="max-width:540px;">
+    <div class="modal-head">
+      <strong id="tutModalHeader">📖 Tutorial</strong>
+      <button class="btn btn-danger" id="closeTutX" style="padding:4px 10px;">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="tut-badge" id="tutBadge">NEW COMMAND</div>
+      <h2 id="tutTitle" style="margin:0 0 10px;font-size:1.35rem;"></h2>
+      <p id="tutBody" style="margin:0;color:#cbd5e1;line-height:1.55;font-size:1rem;"></p>
+      <div class="tut-code" id="tutExample"></div>
+      <div style="display:flex;justify-content:flex-end;">
+        <button class="btn btn-primary" id="tutOkBtn" style="padding:10px 20px;font-size:1rem;">Got it! Let's Play</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Settings Modal -->
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal" style="max-width:500px;">
+    <div class="modal-head">
+      <strong id="settingsTitle">⚙️ Settings</strong>
+      <button class="btn btn-danger" id="closeSettingsBtn" style="padding:4px 10px;">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="setting-row" style="flex-direction:column;align-items:flex-start;">
+        <strong id="lblLang">🌐 Language</strong>
+        <div class="lang-group">
+          <button class="lang-btn" data-lang="kk">🇰🇿 Қазақша</button>
+          <button class="lang-btn" data-lang="ru">🇷🇺 Русский</button>
+          <button class="lang-btn" data-lang="en">🇬🇧 English</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <strong id="lblSpeed">⚡ Monkey Speed</strong>
+        <button class="btn btn-secondary" id="speedBtn">Normal</button>
+      </div>
+      <div class="setting-row">
+        <strong id="lblSound">🔊 Sound Effects</strong>
+        <button class="btn btn-secondary" id="soundBtn">ON</button>
+      </div>
+      <div class="setting-row" style="border-bottom:none;">
+        <strong id="lblUnlock">🔓 Parent Mode (Unlock All 100 Levels)</strong>
+        <button class="btn btn-secondary" id="unlockAllBtn">OFF</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Level Map Modal -->
+<div class="modal-backdrop" id="mapModal">
+  <div class="modal">
+    <div class="modal-head">
+      <strong id="mapTitle">🗺️ Select World & Level</strong>
+      <button class="btn btn-danger" id="closeMapBtn" style="padding:5px 12px;">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="world-tabs" id="worldTabs"></div>
+      <p id="worldDesc" style="margin:0 0 12px;color:#94a3b8;font-size:0.9rem;"></p>
+      <div class="lvl-grid" id="lvlGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Win Modal -->
+<div class="modal-backdrop" id="winModal">
+  <div class="modal" style="max-width:420px;text-align:center;">
+    <div class="modal-head" style="justify-content:center;">
+      <strong id="winHeader" style="font-size:1.25rem;">🎉 Level Complete!</strong>
+    </div>
+    <div class="modal-body">
+      <div id="winStars" style="font-size:2.6rem;margin:6px 0;">⭐⭐⭐</div>
+      <p id="winText" style="color:#cbd5e1;margin:8px 0 10px;"></p>
+      <p id="winTip" style="display:none;color:#fde047;font-weight:700;margin:0 0 14px;"></p>
+      <div style="display:flex;justify-content:center;gap:10px;">
+        <button class="btn btn-secondary" id="replayBtn">↺ Replay</button>
+        <button class="btn btn-primary" id="nextLevelBtn">Next Level ➡</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Parent Gate Modal -->
+<div class="modal-backdrop" id="gateModal">
+  <div class="modal" style="max-width:400px;">
+    <div class="modal-head"><strong id="gateTitle">👪 For parents</strong></div>
+    <div class="modal-body">
+      <p id="gateQ" style="margin:0;color:#cbd5e1;font-size:1.05rem;"></p>
+      <input id="gateInput" class="gate-input" type="number" inputmode="numeric" autocomplete="off">
+      <p id="gateMsg" style="margin:0 0 10px;color:#fca5a5;font-weight:700;min-height:1.2em;"></p>
+      <div style="display:flex;justify-content:flex-end;gap:10px;">
+        <button class="btn btn-secondary" id="gateCancel">Cancel</button>
+        <button class="btn btn-primary" id="gateOk">OK</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Ending Modal (after level 100) -->
+<div class="modal-backdrop" id="demoModal">
+  <div class="modal" style="max-width:440px;text-align:center;">
+    <div class="modal-head" style="justify-content:center;"><strong id="demoTitle" style="font-size:1.2rem;">🔒 Full version</strong></div>
+    <div class="modal-body">
+      <div style="font-size:2.4rem;margin:4px 0 8px;">🐒🍌🚪</div>
+      <p id="demoText" style="color:#cbd5e1;margin:0 0 14px;line-height:1.5;"></p>
+      <button class="btn btn-primary" id="demoOk">OK</button>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop" id="endModal">
+  <div class="modal" style="max-width:480px;text-align:center;border-color:#facc15;">
+    <div class="modal-head" style="justify-content:center;"><strong id="endTitle" style="font-size:1.2rem;">🏆</strong></div>
+    <div class="modal-body">
+      <div style="font-size:3rem;margin:4px 0;">🐵🏆🍌🚪🎉</div>
+      <p id="endText" style="color:#e2e8f0;margin:10px 0;line-height:1.5;"></p>
+      <p id="endSub" style="color:#fde047;margin:0 0 16px;font-weight:700;"></p>
+      <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+        <button class="btn btn-secondary" id="endCloseBtn">✕</button>
+        <button class="btn btn-gold" id="endMapBtn">🗺️</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+}
+
+const WORLDS = [{"id":1,"name":{"en":"First Steps","kk":"Алғашқы қадамдар","ru":"Первые шаги"},"desc":{"en":"Learn to move forward and turn to collect every banana, then walk to the door 🚪.","kk":"Алға жүріп, бұрылу арқылы барлық бананды жинап, есікке 🚪 жетуді үйрен.","ru":"Научись ходить вперёд и поворачивать, чтобы собрать все бананы и дойти до двери 🚪."}},{"id":2,"name":{"en":"Jungle Loops","kk":"Джунгли циклдері","ru":"Циклы джунглей"},"desc":{"en":"Use repeat(n) { ... } so you don't have to write the same lines again.","kk":"Бір команданы қайта-қайта жазбау үшін repeat(n) { ... } циклін қолдан.","ru":"Используй repeat(n) { ... }, чтобы не повторять одни и те же строки."}},{"id":3,"name":{"en":"Nested Trails","kk":"Кірістірілген циклдер","ru":"Вложенные циклы"},"desc":{"en":"Put loops inside loops to build squares and staircases.","kk":"Шаршы мен баспалдақтарды өту үшін цикл ішіне цикл сал.","ru":"Вкладывай один цикл в другой, чтобы проходить квадраты и ступеньки."}},{"id":4,"name":{"en":"River Crossing","kk":"Өзеннен өту","ru":"Через реку"},"desc":{"en":"Use jump() to leap over water and rocks!","kk":"Су мен тастардан секіріп өту үшін jump() командасын қолдан!","ru":"Используй jump(), чтобы перепрыгивать через воду и камни!"}},{"id":5,"name":{"en":"Smart Monkey","kk":"Ақылды маймыл","ru":"Умная обезьянка"},"desc":{"en":"Use if (...) to react when water or an obstacle is ahead.","kk":"Алда су немесе кедергі болғанда әрекет ету үшін if (...) шартын қолдан.","ru":"Используй if (...), чтобы реагировать на воду или препятствия впереди."}},{"id":6,"name":{"en":"Fork in the Road","kk":"Жол айрығы","ru":"Развилка"},"desc":{"en":"Use if (...) { ... } else { ... } to choose between two actions.","kk":"Екі әрекеттің бірін таңдау үшін if (...) { ... } else { ... } қолдан.","ru":"Используй if (...) { ... } else { ... }, чтобы выбирать из двух действий."}},{"id":7,"name":{"en":"Until the Goal","kk":"Мақсатқа дейін","ru":"До самой цели"},"desc":{"en":"Use while (!atGoal()) { ... } to keep moving until all bananas are collected.","kk":"Барлық банан жиналғанша жүре беру үшін while (!atGoal()) { ... } қолдан.","ru":"Используй while (!atGoal()) { ... }, чтобы идти, пока не соберёшь все бананы."}},{"id":8,"name":{"en":"Custom Tricks","kk":"Өз командаларың","ru":"Свои команды"},"desc":{"en":"Create your own reusable commands with def name() { ... }.","kk":"def атау() { ... } арқылы өз командаларыңды жасап, қайта қолдан.","ru":"Создавай собственные команды с помощью def имя() { ... }."}},{"id":9,"name":{"en":"Maze Master","kk":"Лабиринт шебері","ru":"Мастер лабиринтов"},"desc":{"en":"Combine while and if/else to solve spiral jungle mazes.","kk":"Шиыршық лабиринттерден шығу үшін while мен if/else біріктір.","ru":"Сочетай while и if/else, чтобы проходить спиральные лабиринты."}},{"id":10,"name":{"en":"Grand Master","kk":"Ұлы шебер","ru":"Гранд-мастер"},"desc":{"en":"Final challenge: combine every coding skill you learned!","kk":"Соңғы сынақ: үйренген барлық бағдарламалау дағдыңды біріктір!","ru":"Финальное испытание: объедини все изученные навыки программирования!"}}];
+const LEVELS = [
+{"id":1,"world":1,"title":{"en":"Hello Banana","kk":"Сәлем, банан!","ru":"Привет, банан!"},"hint":{"en":"Use step(4) to walk to the banana, then step on to the door 🚪!","kk":"step(4) деп бананға жет, сосын есікке 🚪 дейін жүр!","ru":"Напиши step(4), чтобы дойти до банана, а потом шагай к двери 🚪!"},"grid":["T...TT..","......T.","T.....TR",".....TR.","R.......","..T.W.W.",".T.....R","....TTTT"],"start":[4,1,1],"bananas":[[4,5]],"par":1,"starter":"step(1)","solution":"step(4)"},
+{"id":2,"world":1,"title":{"en":"Longer Walk","kk":"Ұзын жол","ru":"Длинная дорога"},"hint":{"en":"Count the tiles: step(6) reaches the banana, then keep walking to the door 🚪.","kk":"Торкөздерді сана: step(6) бананға жеткізеді, сосын есікке 🚪 дейін жүр.","ru":"Посчитай клетки: step(6) доведёт до банана, а потом иди дальше к двери 🚪."},"grid":["..T...T.","........","R.....RR","........","......R.","......R.","T.......",".TR.T..."],"start":[3,0,1],"bananas":[[3,6]],"par":1,"starter":"","solution":"step(6)"},
+{"id":3,"world":1,"title":{"en":"Right Turn","kk":"Оңға бұрылыс","ru":"Поворот направо"},"hint":{"en":"Walk 4 steps, turnRight(), then walk 3 steps!","kk":"4 қадам жүр, turnRight() арқылы оңға бұрыл, сосын 3 қадам жүр!","ru":"Пройди 4 шага, поверни turnRight(), затем пройди 3 шага!"},"grid":["TT..T.T.","....TR..","........","TT.....T","....R...",".TTT..TR","W.T.RRRT","...T..R."],"start":[2,1,1],"bananas":[[5,5]],"par":3,"starter":"","solution":"step(4)\nturnRight()\nstep(3)"},
+{"id":4,"world":1,"title":{"en":"Left Turn","kk":"Солға бұрылыс","ru":"Поворот налево"},"hint":{"en":"Walk 4 steps, turnLeft(), then walk 3 steps up!","kk":"4 қадам жүр, turnLeft() арқылы солға бұрыл, сосын 3 қадам жүр!","ru":"Пройди 4 шага, поверни turnLeft(), затем пройди 3 шага вверх!"},"grid":[".TWT.T..","..T..T..","..T.W...","TRRR....",".R.T....","......T.",".......W","T...T..."],"start":[5,1,1],"bananas":[[2,5]],"par":3,"starter":"","solution":"step(4)\nturnLeft()\nstep(3)"},
+{"id":5,"world":1,"title":{"en":"Around the Tree","kk":"Ағашты айналып өту","ru":"Вокруг дерева"},"hint":{"en":"Go around the obstacles using turnLeft() and turnRight().","kk":"Кедергілерді айналу үшін turnLeft() пен turnRight() қолдан.","ru":"Обойди препятствия с помощью turnLeft() и turnRight()."},"grid":["TRR.TR.T","...T..R.","RRR....T",".....TTT","T......W",".....RT.","......W.","W..T.R.."],"start":[4,1,1],"bananas":[[3,3],[2,6]],"par":5,"starter":"","solution":"step(2)\nturnLeft()\nstep(2)\nturnRight()\nstep(3)"},
+{"id":6,"world":1,"title":{"en":"Double Snack","kk":"Қос банан","ru":"Двойной перекус"},"hint":{"en":"Collect the banana in the corner and at the end!","kk":"Бұрыштағы және соңындағы бананды жина!","ru":"Собери банан в углу и в конце пути!"},"grid":["T.R..R..","T.......","TTW..T..","WWT.TT..","...WRT.T","R.RR....","....R..R",".T......"],"start":[1,1,1],"bananas":[[1,6],[5,6]],"par":3,"starter":"","solution":"step(5)\nturnRight()\nstep(4)"},
+{"id":7,"world":1,"title":{"en":"U-Turn Path","kk":"Кері бұрылыс","ru":"Разворот"},"hint":{"en":"Make two right turns to loop back.","kk":"Айналып келу үшін екі рет оңға бұрыл.","ru":"Сделай два поворота направо, чтобы вернуться."},"grid":[".W..T.RT","W.......","....T..T","........","TW......","T..TT...",".W...T.T",".RRT..TR"],"start":[1,1,1],"bananas":[[2,6],[4,2]],"par":5,"starter":"","solution":"step(5)\nturnRight()\nstep(3)\nturnRight()\nstep(4)"},
+{"id":8,"world":1,"title":{"en":"Zig-Zag Trail","kk":"Ирек соқпақ","ru":"Зигзаг"},"hint":{"en":"Follow the zig-zag path with right and left turns.","kk":"Оңға және солға бұрыла отырып, ирек жолмен жүр.","ru":"Пройди по зигзагу, чередуя повороты направо и налево."},"grid":[".W.T.T..",".....T.T",".T......",".TW.WTT.","T.......","W...R.T.",".....T.T",".R.TR.R."],"start":[6,1,0],"bananas":[[4,1],[2,5]],"par":7,"starter":"","solution":"step(2)\nturnRight()\nstep(2)\nturnLeft()\nstep(2)\nturnRight()\nstep(2)"},
+{"id":9,"world":1,"title":{"en":"Three Corners","kk":"Үш бұрыш","ru":"Три угла"},"hint":{"en":"Grab bananas along all three edges.","kk":"Үш жиек бойымен жүріп, банандарды жина.","ru":"Собери бананы вдоль всех трёх сторон."},"grid":["...T.T.R","........","WT..TR..","R..T.T..",".TR..T..",".R......","........","TWR..T.R"],"start":[6,1,1],"bananas":[[4,6],[1,2]],"par":5,"starter":"","solution":"step(5)\nturnLeft()\nstep(5)\nturnLeft()\nstep(4)"},
+{"id":10,"world":1,"title":{"en":"Jungle Explorer","kk":"Джунгли зерттеушісі","ru":"Исследователь джунглей"},"hint":{"en":"Plan each turn carefully from start to finish!","kk":"Басынан аяғына дейін әр бұрылысты мұқият жоспарла!","ru":"Внимательно продумай каждый поворот от старта до финиша!"},"grid":["R.....RT","T.T.RTT.","R..T..TT","R.T.....","T.R.....","T.R..T..",".......R","R.R..T.T"],"start":[1,1,2],"bananas":[[5,1],[3,6]],"par":7,"starter":"","solution":"step(5)\nturnLeft()\nstep(5)\nturnLeft()\nstep(3)"},
+{"id":11,"world":2,"title":{"en":"Square Dance","kk":"Шаршы биі","ru":"Танец по квадрату"},"hint":{"en":"Use repeat(4) with step(3) and turnRight()!","kk":"repeat(4) ішінде step(3) пен turnRight() қолдан!","ru":"Используй repeat(4) с step(3) и turnRight()!"},"grid":[".R.TR.WT","T....WT.",".....R.T","...R.RRT","......TR","...WT.T.","T....R..","..R.W..T"],"start":[1,1,1],"bananas":[[1,4],[4,4],[4,1]],"par":4,"starter":"","solution":"repeat(3) {\n  step(3)\n  turnRight()\n}"},
+{"id":12,"world":2,"title":{"en":"Three Sides","kk":"Үш қабырға","ru":"Три стороны"},"hint":{"en":"Use repeat(3) with step(4) and turnRight()!","kk":"repeat(3) ішінде step(4) пен turnRight() қолдан!","ru":"Используй repeat(3) с step(4) и turnRight()!"},"grid":["...T..T.","T.......","TR.R..TT","TT....TT","R...T.R.","T.....TT","...R.TT.","W..TT.TT"],"start":[1,1,1],"bananas":[[1,5],[5,5],[5,1]],"par":4,"starter":"","solution":"repeat(3) {\n  step(4)\n  turnRight()\n}"},
+{"id":13,"world":2,"title":{"en":"Big Square","kk":"Үлкен шаршы","ru":"Большой квадрат"},"hint":{"en":"Use repeat(4) with step(5) and turnRight()!","kk":"repeat(4) ішінде step(5) пен turnRight() қолдан!","ru":"Используй repeat(4) с step(5) и turnRight()!"},"grid":[".WW.....","........","T...TT..","..TT.T..","..T.....","R.RT....",".......T","........"],"start":[1,1,1],"bananas":[[1,6],[6,6],[6,1]],"par":4,"starter":"","solution":"repeat(3) {\n  step(5)\n  turnRight()\n}"},
+{"id":14,"world":2,"title":{"en":"Banana Box","kk":"Банан қорабы","ru":"Банановая коробка"},"hint":{"en":"Use repeat(4) with step(3) and turnRight()!","kk":"repeat(4) ішінде step(3) пен turnRight() қолдан!","ru":"Используй repeat(4) с step(3) и turnRight()!"},"grid":["RR..R...","T....RT.","T....W..","...T..TT","T.....R.",".T.T...R",".R..W..W",".......T"],"start":[1,1,1],"bananas":[[1,4],[4,4],[4,1]],"par":4,"starter":"","solution":"repeat(3) {\n  step(3)\n  turnRight()\n}"},
+{"id":15,"world":2,"title":{"en":"Mini Stairs","kk":"Шағын баспалдақ","ru":"Мини-лестница"},"hint":{"en":"Repeat the 4-command stair pattern 3 times!","kk":"4 командадан тұратын баспалдақ үлгісін 3 рет қайтала!","ru":"Повтори узор лесенки из 4 команд 3 раза!"},"grid":[".WT.TT.R","..T...TR","TTTWTT.W","TTR.....","TT...T..",".....T..","........","..TT.RT."],"start":[6,1,0],"bananas":[[5,2],[4,3],[3,4]],"par":6,"starter":"","solution":"repeat(3) {\n  step(1)\n  turnRight()\n  step(1)\n  turnLeft()\n}"},
+{"id":16,"world":2,"title":{"en":"Jungle Steps","kk":"Джунгли сатысы","ru":"Ступеньки джунглей"},"hint":{"en":"Repeat the 4-command stair pattern 4 times!","kk":"4 командадан тұратын баспалдақ үлгісін 4 рет қайтала!","ru":"Повтори узор лесенки из 4 команд 4 раза!"},"grid":["T.T.....",".TR..TTW","T.TT....","RR...TTR",".T......",".....R.T","T.W..W..","R...TWTR"],"start":[6,1,0],"bananas":[[5,2],[4,3],[3,4],[2,5]],"par":6,"starter":"","solution":"repeat(4) {\n  step(1)\n  turnRight()\n  step(1)\n  turnLeft()\n}"},
+{"id":17,"world":2,"title":{"en":"Tall Staircase","kk":"Биік баспалдақ","ru":"Высокая лестница"},"hint":{"en":"Repeat the 4-command stair pattern 5 times!","kk":"4 командадан тұратын баспалдақ үлгісін 5 рет қайтала!","ru":"Повтори узор лесенки из 4 команд 5 раз!"},"grid":["...R..R.","..T.....","..TT...R","WR...RT.","T...T..T","W..R...R","..WRRT.T","T...W..T"],"start":[6,1,0],"bananas":[[5,2],[4,3],[3,4],[2,5],[1,6]],"par":6,"starter":"","solution":"repeat(5) {\n  step(1)\n  turnRight()\n  step(1)\n  turnLeft()\n}"},
+{"id":18,"world":2,"title":{"en":"Wide Steps","kk":"Кең қадамдар","ru":"Широкие ступеньки"},"hint":{"en":"Use repeat(2) with step(2), turnRight(), step(2), turnLeft().","kk":"repeat(2) ішінде step(2), turnRight(), step(2), turnLeft() қолдан.","ru":"Используй repeat(2) с step(2), turnRight(), step(2), turnLeft()."},"grid":["TW..W.R.",".....R.T",".T..TT..",".W....TR","T.RRW...","...R....",".RWTWW..","...W..TT"],"start":[1,1,1],"bananas":[[3,3],[5,5]],"par":6,"starter":"","solution":"repeat(2) {\n  step(2)\n  turnRight()\n  step(2)\n  turnLeft()\n}"},
+{"id":19,"world":2,"title":{"en":"Double Hop Trail","kk":"Қос қадам жолы","ru":"Тропа двойных шагов"},"hint":{"en":"Use repeat(3) with step(2), turnRight(), step(2), turnLeft().","kk":"repeat(3) ішінде step(2), turnRight(), step(2), turnLeft() қолдан.","ru":"Используй repeat(3) с step(2), turnRight(), step(2), turnLeft()."},"grid":["T....TTT","T...TT..","..W.R.TT","RT....TT","......TR","T..T....",".W.T.W..",".T...WW."],"start":[1,1,1],"bananas":[[3,3],[5,5],[7,7]],"par":6,"starter":"","solution":"repeat(3) {\n  step(2)\n  turnRight()\n  step(2)\n  turnLeft()\n}"},
+{"id":20,"world":2,"title":{"en":"Loop Master","kk":"Цикл шебері","ru":"Мастер циклов"},"hint":{"en":"Use repeat(3) with step(2), turnRight(), step(2), turnLeft().","kk":"repeat(3) ішінде step(2), turnRight(), step(2), turnLeft() қолдан.","ru":"Используй repeat(3) с step(2), turnRight(), step(2), turnLeft()."},"grid":["T..WRT..","....R...","R.W....R","..R.....","TWT...R.",".T......","R..R.T..",".RR...W."],"start":[1,1,1],"bananas":[[3,3],[5,5],[7,7]],"par":6,"starter":"","solution":"repeat(3) {\n  step(2)\n  turnRight()\n  step(2)\n  turnLeft()\n}"},
+{"id":21,"world":3,"title":{"en":"Nested Box 1","kk":"Кірістірілген шаршы 1","ru":"Вложенный квадрат 1"},"hint":{"en":"Put repeat(4) inside repeat(4)!","kk":"repeat(4) ішіне repeat(4) циклін сал!","ru":"Помести repeat(4) внутрь repeat(4)!"},"grid":["W.RTR.W.",".......R","..WRT..R","....R...","T.RTR...","T.....TT","T....T..",".RTWT..."],"start":[1,1,1],"bananas":[[1,5],[5,5],[5,1],[1,3]],"par":6,"starter":"","solution":"repeat(3) {\n  repeat(4) {\n    step(1)\n  }\n  turnRight()\n}"},
+{"id":22,"world":3,"title":{"en":"Twin Stairs 1","kk":"Қос баспалдақ 1","ru":"Двойная лестница 1"},"hint":{"en":"Repeat the staircase loop twice with a turnRight() between them!","kk":"Баспалдақ циклін арасына turnRight() қойып екі рет қайтала!","ru":"Повтори цикл лесенки дважды с turnRight() между ними!"},"grid":["T..WT..T",".R...W.W","T..TWTW.",".W..R..W","T.....TR","......TT","..TWT..R",".TTRT.T."],"start":[6,1,0],"bananas":[[5,2],[4,3],[6,5]],"par":9,"starter":"","solution":"repeat(2) {\n  repeat(2) {\n    step(1)\n    turnRight()\n    step(1)\n    turnLeft()\n  }\n  turnRight()\n}"},
+{"id":23,"world":3,"title":{"en":"Nested Box 2","kk":"Кірістірілген шаршы 2","ru":"Вложенный квадрат 2"},"hint":{"en":"Put repeat(4) inside repeat(4)!","kk":"repeat(4) ішіне repeat(4) циклін сал!","ru":"Помести repeat(4) внутрь repeat(4)!"},"grid":["..R.TT..","W.......","T.......","..R....R",".......T","W.......",".TT..TRR","....RW.."],"start":[1,1,1],"bananas":[[1,5],[5,5],[5,1],[1,3]],"par":6,"starter":"","solution":"repeat(3) {\n  repeat(4) {\n    step(1)\n  }\n  turnRight()\n}"},
+{"id":24,"world":3,"title":{"en":"Twin Stairs 2","kk":"Қос баспалдақ 2","ru":"Двойная лестница 2"},"hint":{"en":"Repeat the staircase loop twice with a turnRight() between them!","kk":"Баспалдақ циклін арасына turnRight() қойып екі рет қайтала!","ru":"Повтори цикл лесенки дважды с turnRight() между ними!"},"grid":[".T.T.RT.","....T...","..T..T..",".......W",".T......","...T....","..TTT.T.","..T..RW."],"start":[6,1,0],"bananas":[[5,2],[4,3],[6,5]],"par":9,"starter":"","solution":"repeat(2) {\n  repeat(2) {\n    step(1)\n    turnRight()\n    step(1)\n    turnLeft()\n  }\n  turnRight()\n}"},
+{"id":25,"world":3,"title":{"en":"Nested Box 3","kk":"Кірістірілген шаршы 3","ru":"Вложенный квадрат 3"},"hint":{"en":"Put repeat(5) inside repeat(4)!","kk":"repeat(4) ішіне repeat(5) циклін сал!","ru":"Помести repeat(5) внутрь repeat(4)!"},"grid":["...RRWWW","W......T","R.RT....","..TR....","..RTTT.T","T..TRW..","T......T","..RTT..R"],"start":[1,1,1],"bananas":[[1,6],[6,6],[6,1],[1,3]],"par":6,"starter":"","solution":"repeat(3) {\n  repeat(5) {\n    step(1)\n  }\n  turnRight()\n}"},
+{"id":26,"world":3,"title":{"en":"Twin Stairs 3","kk":"Қос баспалдақ 3","ru":"Двойная лестница 3"},"hint":{"en":"Repeat the staircase loop twice with a turnRight() between them!","kk":"Баспалдақ циклін арасына turnRight() қойып екі рет қайтала!","ru":"Повтори цикл лесенки дважды с turnRight() между ними!"},"grid":[".....WT.","TT.TR.RT",".T...T.W",".......T",".W..T...","...W.T..","..T..TR.","TTTT.WT."],"start":[6,1,0],"bananas":[[5,2],[4,3],[3,4],[6,7]],"par":9,"starter":"","solution":"repeat(2) {\n  repeat(3) {\n    step(1)\n    turnRight()\n    step(1)\n    turnLeft()\n  }\n  turnRight()\n}"},
+{"id":27,"world":3,"title":{"en":"Nested Box 4","kk":"Кірістірілген шаршы 4","ru":"Вложенный квадрат 4"},"hint":{"en":"Put repeat(5) inside repeat(4)!","kk":"repeat(4) ішіне repeat(5) циклін сал!","ru":"Помести repeat(5) внутрь repeat(4)!"},"grid":["...TWTR.","........","..TW....","R.TTTT..","..TR.T.T","T.TWTW.T",".......T","..T.WT.."],"start":[1,1,1],"bananas":[[1,6],[6,6],[6,1],[1,3]],"par":6,"starter":"","solution":"repeat(3) {\n  repeat(5) {\n    step(1)\n  }\n  turnRight()\n}"},
+{"id":28,"world":3,"title":{"en":"Twin Stairs 4","kk":"Қос баспалдақ 4","ru":"Двойная лестница 4"},"hint":{"en":"Repeat the staircase loop twice with a turnRight() between them!","kk":"Баспалдақ циклін арасына turnRight() қойып екі рет қайтала!","ru":"Повтори цикл лесенки дважды с turnRight() между ними!"},"grid":["..WTR...",".T.T.T..","..TWR.T.","........","....R..T","...TW...","..T.....","..T.TTW."],"start":[6,1,0],"bananas":[[5,2],[4,3],[3,4],[6,7]],"par":9,"starter":"","solution":"repeat(2) {\n  repeat(3) {\n    step(1)\n    turnRight()\n    step(1)\n    turnLeft()\n  }\n  turnRight()\n}"},
+{"id":29,"world":3,"title":{"en":"Nested Box 5","kk":"Кірістірілген шаршы 5","ru":"Вложенный квадрат 5"},"hint":{"en":"Put repeat(6) inside repeat(4)!","kk":"repeat(4) ішіне repeat(6) циклін сал!","ru":"Помести repeat(6) внутрь repeat(4)!"},"grid":["..TT..W.","........","T.T...T.","...T.TT.","..TTT...",".....TT.","..T...T.","T......."],"start":[1,1,1],"bananas":[[1,7],[7,7],[7,1],[1,4]],"par":6,"starter":"","solution":"repeat(3) {\n  repeat(6) {\n    step(1)\n  }\n  turnRight()\n}"},
+{"id":30,"world":3,"title":{"en":"Twin Stairs 5","kk":"Қос баспалдақ 5","ru":"Двойная лестница 5"},"hint":{"en":"Repeat the staircase loop twice with a turnRight() between them!","kk":"Баспалдақ циклін арасына turnRight() қойып екі рет қайтала!","ru":"Повтори цикл лесенки дважды с turnRight() между ними!"},"grid":["T.TTT.RT","..W.....",".WT.T.WT","T.R...TT","TT..W...","....RT..","T.RWRRT.","..T..TT."],"start":[6,1,0],"bananas":[[5,2],[4,3],[3,4],[6,7]],"par":9,"starter":"","solution":"repeat(2) {\n  repeat(3) {\n    step(1)\n    turnRight()\n    step(1)\n    turnLeft()\n  }\n  turnRight()\n}"},
+{"id":31,"world":4,"title":{"en":"First Leap","kk":"Алғашқы секіріс","ru":"Первый прыжок"},"hint":{"en":"Use jump() to leap 2 tiles forward over the water!","kk":"Судан 2 торкөз алға секіріп өту үшін jump() қолдан!","ru":"Используй jump(), чтобы перепрыгнуть воду на 2 клетки вперёд!"},"grid":[".T....T.",".R.TWW..","W..WTWT.",".TWTWTW.","T..W...T","....R..T","T..TR...","TTT...W."],"start":[4,1,1],"bananas":[[4,5]],"par":3,"starter":"","solution":"step(1)\njump()\nstep(1)"},
+{"id":32,"world":4,"title":{"en":"Double River","kk":"Қос өзен","ru":"Две реки"},"hint":{"en":"Repeat step(1) and jump() twice!","kk":"step(1) пен jump() командаларын 2 рет қайтала!","ru":"Повтори step(1) и jump() дважды!"},"grid":["...WRTRT","..W.R.W.","T.....R.","WT...RR.","..W..W..","WRW.TWWR","RT...T..","T..WRW.."],"start":[4,0,1],"bananas":[[4,6]],"par":4,"starter":"","solution":"repeat(2) {\n  step(1)\n  jump()\n}"},
+{"id":33,"world":4,"title":{"en":"Triple Splash","kk":"Үштік секіріс","ru":"Тройной прыжок"},"hint":{"en":"Use repeat(3) { jump() } to hop across three rivers!","kk":"Үш өзеннен өту үшін repeat(3) { jump() } қолдан!","ru":"Используй repeat(3) { jump() }, чтобы перепрыгнуть три реки!"},"grid":["TRTR....","W.TW..WW","RT.T...T",".W.W.W.T","....R...","TT....T.",".TT.....","T.RT.T.."],"start":[3,0,1],"bananas":[[3,6]],"par":3,"starter":"","solution":"repeat(3) {\n  jump()\n}"},
+{"id":34,"world":4,"title":{"en":"Rock Hopper","kk":"Тастан секіру","ru":"Прыжки через камни"},"hint":{"en":"Use repeat(2) with jump(), step(2), and turnRight()!","kk":"repeat(2) ішінде jump(), step(2) және turnRight() қолдан!","ru":"Используй repeat(2) с jump(), step(2) и turnRight()!"},"grid":[".RRT.WW.","R.R...TT","W.W.TRTW","...R....","WTWT...T","TTTWW.W.",".T.RT.T.","..WT.T.."],"start":[1,1,1],"bananas":[[1,5],[5,5]],"par":5,"starter":"","solution":"repeat(2) {\n  jump()\n  step(2)\n  turnRight()\n}"},
+{"id":35,"world":4,"title":{"en":"River Corner","kk":"Өзен бұрылысы","ru":"Речной поворот"},"hint":{"en":"Use repeat(2) with jump(), step(2), and turnRight()!","kk":"repeat(2) ішінде jump(), step(2) және turnRight() қолдан!","ru":"Используй repeat(2) с jump(), step(2) и turnRight()!"},"grid":["TT.TWW.T","T.R....T","WW...RRT",".TW.R.T.","WW.R...T","..W....T",".T.WR...",".......W"],"start":[1,1,1],"bananas":[[1,5],[5,5]],"par":5,"starter":"","solution":"repeat(2) {\n  jump()\n  step(2)\n  turnRight()\n}"},
+{"id":36,"world":4,"title":{"en":"Island Hop","kk":"Аралдан аралға","ru":"По островам"},"hint":{"en":"Use repeat(3) with jump(), step(2), and turnRight()!","kk":"repeat(3) ішінде jump(), step(2) және turnRight() қолдан!","ru":"Используй repeat(3) с jump(), step(2) и turnRight()!"},"grid":[".TT.....","..R...RT","TW..RR.T","T.W.....","........","R...R..R","TRR.TW..","R.WW.T.R"],"start":[1,1,1],"bananas":[[1,5],[5,5],[5,1]],"par":5,"starter":"","solution":"repeat(3) {\n  jump()\n  step(2)\n  turnRight()\n}"},
+{"id":37,"world":4,"title":{"en":"Lagoon Loop","kk":"Көл айналымы","ru":"Петля лагуны"},"hint":{"en":"Use repeat(3) with jump(), step(2), and turnRight()!","kk":"repeat(3) ішінде jump(), step(2) және turnRight() қолдан!","ru":"Используй repeat(3) с jump(), step(2) и turnRight()!"},"grid":[".T....W.","W.R...W.","TW.W.RT.","..R.W.T.","WW.T....","T...R.RT","T...RTR.","W...W..R"],"start":[1,1,1],"bananas":[[1,5],[5,5],[5,1]],"par":5,"starter":"","solution":"repeat(3) {\n  jump()\n  step(2)\n  turnRight()\n}"},
+{"id":38,"world":4,"title":{"en":"Moat Patrol","kk":"Орды айналу","ru":"Вокруг рва"},"hint":{"en":"Step, jump over the river, step again, and turnRight()—4 times!","kk":"Жүр, өзеннен секір, тағы жүр және turnRight() — 4 рет қайтала!","ru":"Шаг, прыжок через реку, ещё шаг и turnRight() — повтори 4 раза!"},"grid":["..TWT...","T..W...W","..WR..T.",".WWRWW..","...WW.T.","...W..RW","RTT..T..","T..TTW.."],"start":[1,1,1],"bananas":[[1,5],[5,5],[5,1]],"par":6,"starter":"","solution":"repeat(3) {\n  step(1)\n  jump()\n  step(1)\n  turnRight()\n}"},
+{"id":39,"world":4,"title":{"en":"River Fortress","kk":"Өзен бекінісі","ru":"Речная крепость"},"hint":{"en":"Step, jump over the river, step again, and turnRight()—4 times!","kk":"Жүр, өзеннен секір, тағы жүр және turnRight() — 4 рет қайтала!","ru":"Шаг, прыжок через реку, ещё шаг и turnRight() — повтори 4 раза!"},"grid":["..T...R.","...W...T","....W..W","TWW.RW..",".......W","T..W....","WT.RR.T.","..WR.TTT"],"start":[1,1,1],"bananas":[[1,5],[5,5],[5,1]],"par":6,"starter":"","solution":"repeat(3) {\n  step(1)\n  jump()\n  step(1)\n  turnRight()\n}"},
+{"id":40,"world":4,"title":{"en":"Leap Champion","kk":"Секіру чемпионы","ru":"Чемпион прыжков"},"hint":{"en":"Step, jump over the river, step again, and turnRight()—4 times!","kk":"Жүр, өзеннен секір, тағы жүр және turnRight() — 4 рет қайтала!","ru":"Шаг, прыжок через реку, ещё шаг и turnRight() — повтори 4 раза!"},"grid":["TTT..T..","...W....","W.R.T.T.","WW.T.W..","T.....R.","...W..RR","TWT..W..",".RT.TRT."],"start":[1,1,1],"bananas":[[1,5],[5,5],[5,1]],"par":6,"starter":"","solution":"repeat(3) {\n  step(1)\n  jump()\n  step(1)\n  turnRight()\n}"},
+{"id":41,"world":5,"title":{"en":"Water Sensor 1","kk":"Су сенсоры 1","ru":"Датчик воды 1"},"hint":{"en":"Use repeat(6) with if (waterAhead()) jump() else step(1)!","kk":"repeat(6) ішінде if (waterAhead()) jump() else step(1) қолдан!","ru":"Используй repeat(6) с if (waterAhead()) jump() else step(1)!"},"grid":["W.....TT","WR.TTT.R",".R.....T","..W.....",".....TR.","R...T..W","T.TT.T..",".W.T...T"],"start":[3,0,1],"bananas":[[3,7]],"par":7,"starter":"","solution":"repeat(6) {\n  if (waterAhead()) {\n    jump()\n  } else {\n    step(1)\n  }\n}"},
+{"id":42,"world":5,"title":{"en":"Water Sensor 2","kk":"Су сенсоры 2","ru":"Датчик воды 2"},"hint":{"en":"Use repeat(5) with if (waterAhead()) jump() else step(1)!","kk":"repeat(5) ішінде if (waterAhead()) jump() else step(1) қолдан!","ru":"Используй repeat(5) с if (waterAhead()) jump() else step(1)!"},"grid":["....W..T",".T.W..W.","WRT..T..","..W..W..",".RW..WTT","...T.TWR",".T.TT.T.","R..TW.T."],"start":[3,0,1],"bananas":[[3,7]],"par":7,"starter":"","solution":"repeat(5) {\n  if (waterAhead()) {\n    jump()\n  } else {\n    step(1)\n  }\n}"},
+{"id":43,"world":5,"title":{"en":"Water Sensor 3","kk":"Су сенсоры 3","ru":"Датчик воды 3"},"hint":{"en":"Use repeat(5) with if (waterAhead()) jump() else step(1)!","kk":"repeat(5) ішінде if (waterAhead()) jump() else step(1) қолдан!","ru":"Используй repeat(5) с if (waterAhead()) jump() else step(1)!"},"grid":["WTR.TR.R","R..R..W.",".......T","..W..W..","W..WTTW.","WT..T.T.",".T..WTT.","........"],"start":[3,0,1],"bananas":[[3,7]],"par":7,"starter":"","solution":"repeat(5) {\n  if (waterAhead()) {\n    jump()\n  } else {\n    step(1)\n  }\n}"},
+{"id":44,"world":5,"title":{"en":"Water Sensor 4","kk":"Су сенсоры 4","ru":"Датчик воды 4"},"hint":{"en":"Use repeat(5) with if (waterAhead()) jump() else step(1)!","kk":"repeat(5) ішінде if (waterAhead()) jump() else step(1) қолдан!","ru":"Используй repeat(5) с if (waterAhead()) jump() else step(1)!"},"grid":["TTTWT.TR","RTRT..RT","R..WR.T.",".W..W...","TR.W..W.","...T..T.","...TTT.T","...TTRT."],"start":[3,0,1],"bananas":[[3,7]],"par":7,"starter":"","solution":"repeat(5) {\n  if (waterAhead()) {\n    jump()\n  } else {\n    step(1)\n  }\n}"},
+{"id":45,"world":5,"title":{"en":"Water Sensor 5","kk":"Су сенсоры 5","ru":"Датчик воды 5"},"hint":{"en":"Use repeat(5) with if (waterAhead()) jump() else step(1)!","kk":"repeat(5) ішінде if (waterAhead()) jump() else step(1) қолдан!","ru":"Используй repeat(5) с if (waterAhead()) jump() else step(1)!"},"grid":["WT...RRW","........","WT..TR.W",".W..W...",".TW..R.R","RR.T....","W..T..RT",".T..T.TT"],"start":[3,0,1],"bananas":[[3,7]],"par":7,"starter":"","solution":"repeat(5) {\n  if (waterAhead()) {\n    jump()\n  } else {\n    step(1)\n  }\n}"},
+{"id":46,"world":5,"title":{"en":"Wall Follower 1","kk":"Қабырға бойымен 1","ru":"Вдоль стены 1"},"hint":{"en":"Use if (obstacleAhead()) { turnRight() } right before step(1)!","kk":"step(1) алдында if (obstacleAhead()) { turnRight() } шартын қой!","ru":"Поставь if (obstacleAhead()) { turnRight() } прямо перед step(1)!"},"grid":["TTTTTTTT","T......T","T.TTTT.T","T.TTTT.T","T.TTTT.T","T.TTTT.T","T......T","TTTTTTTT"],"start":[1,1,1],"bananas":[[1,6],[6,6],[6,1]],"par":6,"starter":"","solution":"repeat(15) {\n  if (obstacleAhead()) {\n    turnRight()\n  }\n  step(1)\n}"},
+{"id":47,"world":5,"title":{"en":"Snail Shell","kk":"Ұлу қабыршағы","ru":"Раковина улитки"},"hint":{"en":"Spiral inward: use repeat(20) with if (obstacleAhead()) { turnRight() } right before step(1)!","kk":"Ішке қарай шиыршықпен жүр: repeat(20) ішінде step(1) алдында if (obstacleAhead()) { turnRight() } қой!","ru":"Иди по спирали внутрь: в repeat(20) перед step(1) поставь if (obstacleAhead()) { turnRight() }!"},"grid":["TTTTWTTT","R......R","R.TRRT.T","T.T..R.R","R.T.TT.T","T.T....T","R.TTTTTR","TTTWTTRT"],"start":[6,1,0],"bananas":[[1,3],[4,6],[5,3],[3,4]],"par":6,"starter":"","solution":"repeat(20) {\n  if (obstacleAhead()) {\n    turnRight()\n  }\n  step(1)\n}"},
+{"id":48,"world":5,"title":{"en":"Left Snail","kk":"Солақай ұлу","ru":"Левая улитка"},"hint":{"en":"This shell turns left! Use repeat(23) with if (obstacleAhead()) { turnLeft() } before step(1).","kk":"Бұл қабыршақ солға бұрылады! repeat(23) ішінде step(1) алдында if (obstacleAhead()) { turnLeft() } қолдан.","ru":"Эта раковина закручена влево! Используй repeat(23) и if (obstacleAhead()) { turnLeft() } перед step(1)."},"grid":["WRTRRRRR","T......T","R.TRTR.T","R.T..T.T","R.TT.R.T","T.TT.T.R","T....R.R","WRTRTT.R"],"start":[7,6,0],"bananas":[[1,3],[6,3],[3,3]],"par":6,"starter":"","solution":"repeat(23) {\n  if (obstacleAhead()) {\n    turnLeft()\n  }\n  step(1)\n}"},
+{"id":49,"world":5,"title":{"en":"Two Sensors","kk":"Екі сенсор","ru":"Два датчика"},"hint":{"en":"Inside repeat(14): first if (waterAhead()) { jump() }, then if (obstacleAhead()) { turnRight() }, then step(1).","kk":"repeat(14) ішінде: алдымен if (waterAhead()) { jump() }, сосын if (obstacleAhead()) { turnRight() }, соңында step(1).","ru":"Внутри repeat(14): сначала if (waterAhead()) { jump() }, потом if (obstacleAhead()) { turnRight() }, затем step(1)."},"grid":["TTRTTTTT","..W..W..",".TRTRTT.","WTTWWTT.",".R.WWRTW",".T.RTTT.",".R.W....",".TRRRTRT"],"start":[7,0,0],"bananas":[[1,7],[6,6],[5,2]],"par":9,"starter":"","solution":"repeat(14) {\n  if (waterAhead()) {\n    jump()\n  }\n  if (obstacleAhead()) {\n    turnRight()\n  }\n  step(1)\n}"},
+{"id":50,"world":5,"title":{"en":"Pond Spiral","kk":"Тоған шиыршығы","ru":"Спираль у пруда"},"hint":{"en":"A long walk around the pond: repeat(38) with if (obstacleAhead()) { turnLeft() } and step(1).","kk":"Тоғанды айнала ұзақ жол: repeat(38) ішінде if (obstacleAhead()) { turnLeft() } және step(1).","ru":"Длинная прогулка вокруг пруда: repeat(38) с if (obstacleAhead()) { turnLeft() } и step(1)."},"grid":["........",".TTRRTTT",".T......",".T.WWRR.",".T.WW.T.",".T....T.",".RTTTTR.","........"],"start":[0,7,3],"bananas":[[7,0],[2,4],[4,5]],"par":6,"starter":"","solution":"repeat(38) {\n  if (obstacleAhead()) {\n    turnLeft()\n  }\n  step(1)\n}"},
+{"id":51,"world":6,"title":{"en":"Obstacle Dodger 1","kk":"Кедергіден өту 1","ru":"Обход преград 1"},"hint":{"en":"Use repeat(5) with if (obstacleAhead()) jump() else step(1)!","kk":"repeat(5) ішінде if (obstacleAhead()) jump() else step(1) қолдан!","ru":"Используй repeat(5) с if (obstacleAhead()) jump() else step(1)!"},"grid":["R..RTTT.","...R....",".W..R...","TT.W....","W...RW.T","WT.T.TWT",".TWW..TW","..TR.T.R"],"start":[2,0,1],"bananas":[[2,7]],"par":7,"starter":"","solution":"repeat(5) {\n  if (obstacleAhead()) {\n    jump()\n  } else {\n    step(1)\n  }\n}"},
+{"id":52,"world":6,"title":{"en":"Obstacle Dodger 2","kk":"Кедергіден өту 2","ru":"Обход преград 2"},"hint":{"en":"Use repeat(5) with if (obstacleAhead()) jump() else step(1)!","kk":"repeat(5) ішінде if (obstacleAhead()) jump() else step(1) қолдан!","ru":"Используй repeat(5) с if (obstacleAhead()) jump() else step(1)!"},"grid":["........","...TW.TR","T.R..T.T","..W..R..","....R...",".R.RTW..",".WTT.T..",".....T.."],"start":[3,0,1],"bananas":[[3,7]],"par":7,"starter":"","solution":"repeat(5) {\n  if (obstacleAhead()) {\n    jump()\n  } else {\n    step(1)\n  }\n}"},
+{"id":53,"world":6,"title":{"en":"Obstacle Dodger 3","kk":"Кедергіден өту 3","ru":"Обход преград 3"},"hint":{"en":"Use repeat(5) with if (obstacleAhead()) jump() else step(1)!","kk":"repeat(5) ішінде if (obstacleAhead()) jump() else step(1) қолдан!","ru":"Используй repeat(5) с if (obstacleAhead()) jump() else step(1)!"},"grid":["...W.TWT",".TW....R",".......R","RT.RTRTR",".W..R...","..WTTTTW",".W...W.T",".WT.RTTR"],"start":[4,0,1],"bananas":[[4,7]],"par":7,"starter":"","solution":"repeat(5) {\n  if (obstacleAhead()) {\n    jump()\n  } else {\n    step(1)\n  }\n}"},
+{"id":54,"world":6,"title":{"en":"Obstacle Dodger 4","kk":"Кедергіден өту 4","ru":"Обход преград 4"},"hint":{"en":"Use repeat(5) with if (obstacleAhead()) jump() else step(1)!","kk":"repeat(5) ішінде if (obstacleAhead()) jump() else step(1) қолдан!","ru":"Используй repeat(5) с if (obstacleAhead()) jump() else step(1)!"},"grid":["T..TTT..","....WR..","TT.T.T..","TWR...TT",".T.....T","..W..R..","R.T.TT.R","..TW.TTT"],"start":[5,0,1],"bananas":[[5,7]],"par":7,"starter":"","solution":"repeat(5) {\n  if (obstacleAhead()) {\n    jump()\n  } else {\n    step(1)\n  }\n}"},
+{"id":55,"world":6,"title":{"en":"Obstacle Dodger 5","kk":"Кедергіден өту 5","ru":"Обход преград 5"},"hint":{"en":"Use repeat(5) with if (obstacleAhead()) jump() else step(1)!","kk":"repeat(5) ішінде if (obstacleAhead()) jump() else step(1) қолдан!","ru":"Используй repeat(5) с if (obstacleAhead()) jump() else step(1)!"},"grid":["T..WWTTR","R..TTT.T",".W..R...","..TWWT.W",".RT..T..","..TT.R..","...W..T.",".T.TR..R"],"start":[2,0,1],"bananas":[[2,7]],"par":7,"starter":"","solution":"repeat(5) {\n  if (obstacleAhead()) {\n    jump()\n  } else {\n    step(1)\n  }\n}"},
+{"id":56,"world":6,"title":{"en":"Left-Turn Track 1","kk":"Солға бұрылу жолы 1","ru":"Трек налево 1"},"hint":{"en":"Use if (obstacleAhead()) { turnLeft() } else { step(1) }!","kk":"if (obstacleAhead()) { turnLeft() } else { step(1) } қолдан!","ru":"Используй if (obstacleAhead()) { turnLeft() } else { step(1) }!"},"grid":["TRTRTRTR","R......T","T.TRTR.R","R.RTRT.T","T.TRTR.R","R.RTRT.T","T......R","RTRTRTRT"],"start":[6,1,1],"bananas":[[6,6],[1,6],[1,1]],"par":7,"starter":"","solution":"repeat(17) {\n  if (obstacleAhead()) {\n    turnLeft()\n  } else {\n    step(1)\n  }\n}"},
+{"id":57,"world":6,"title":{"en":"Right-Turn Track","kk":"Оңға бұрылу жолы","ru":"Трек направо"},"hint":{"en":"Use repeat(45) with if (obstacleAhead()) { turnRight() } else { step(1) }!","kk":"repeat(45) ішінде if (obstacleAhead()) { turnRight() } else { step(1) } қолдан!","ru":"Используй repeat(45) с if (obstacleAhead()) { turnRight() } else { step(1) }!"},"grid":["........",".RRWWWT.",".T....W.",".W.TR.T.",".R.TRRW.",".W......",".RTRTTRT","........"],"start":[7,7,3],"bananas":[[0,0],[5,4],[3,5]],"par":7,"starter":"","solution":"repeat(45) {\n  if (obstacleAhead()) {\n    turnRight()\n  } else {\n    step(1)\n  }\n}"},
+{"id":58,"world":6,"title":{"en":"Clear Path","kk":"Таза жол","ru":"Свободный путь"},"hint":{"en":"New sensor: pathClear() is true when the tile ahead is free. Use repeat(25) with if (pathClear()) { step(1) } else { turnRight() }!","kk":"Жаңа сенсор: алдағы торкөз бос болса, pathClear() ақиқат. repeat(25) ішінде if (pathClear()) { step(1) } else { turnRight() } қолдан!","ru":"Новый датчик: pathClear() истинно, когда клетка впереди свободна. Используй repeat(25) с if (pathClear()) { step(1) } else { turnRight() }!"},"grid":["RRRRRRRW","R......T","RRWRRW.T","WT...R.W","TR.W.W.T","RR.RRW.W","RW.....R","RTWRTRWW"],"start":[1,1,1],"bananas":[[1,6],[6,3],[3,3],[4,4]],"par":7,"starter":"","solution":"repeat(25) {\n  if (pathClear()) {\n    step(1)\n  } else {\n    turnRight()\n  }\n}"},
+{"id":59,"world":6,"title":{"en":"Left Lagoon","kk":"Сол жақ лагуна","ru":"Левая лагуна"},"hint":{"en":"Walk around the lagoon: repeat(27) with if (obstacleAhead()) { turnLeft() } else { step(1) }!","kk":"Лагунаны айналып өт: repeat(27) ішінде if (obstacleAhead()) { turnLeft() } else { step(1) }!","ru":"Обойди лагуну: repeat(27) с if (obstacleAhead()) { turnLeft() } else { step(1) }!"},"grid":["TTTTTRTR","T......T","T.TWWRTR","R.T....R","T.T.WW.T","R.TWWW.R","T......R","TRTTTTTR"],"start":[1,6,3],"bananas":[[6,1],[3,6],[4,3]],"par":7,"starter":"","solution":"repeat(27) {\n  if (obstacleAhead()) {\n    turnLeft()\n  } else {\n    step(1)\n  }\n}"},
+{"id":60,"world":6,"title":{"en":"River Bank","kk":"Өзен жағасы","ru":"Берег реки"},"hint":{"en":"Turn only when water is ahead: repeat(27) with if (waterAhead()) { turnRight() } else { step(1) }!","kk":"Тек алда су болғанда бұрыл: repeat(27) ішінде if (waterAhead()) { turnRight() } else { step(1) }!","ru":"Поворачивай, только когда впереди вода: repeat(27) с if (waterAhead()) { turnRight() } else { step(1) }!"},"grid":["WWWWWWWW","T......W","T.RWTR.W","T.R..T.W","T.R.TT.W","T.T.TT.W","T.W....W","WWWWWWWW"],"start":[6,1,0],"bananas":[[1,6],[6,4],[3,4]],"par":7,"starter":"","solution":"repeat(27) {\n  if (waterAhead()) {\n    turnRight()\n  } else {\n    step(1)\n  }\n}"},
+{"id":61,"world":7,"title":{"en":"Keep Walking 1","kk":"Тоқтамай жүр 1","ru":"Иди вперёд 1"},"hint":{"en":"Use while (!atGoal()) { step(1) } so you don't even have to count!","kk":"Қадам санамай-ақ жету үшін while (!atGoal()) { step(1) } қолдан!","ru":"Используй while (!atGoal()) { step(1) }, чтобы не считать шаги!"},"grid":["..T.R..T","........","..W....T","..T.RTT.","..W.T.TT","RWT..T..",".....RR.",".TTRT.TT"],"start":[1,0,1],"bananas":[[1,4]],"par":3,"starter":"","solution":"while (!atGoal()) {\n  step(1)\n}"},
+{"id":62,"world":7,"title":{"en":"Keep Walking 2","kk":"Тоқтамай жүр 2","ru":"Иди вперёд 2"},"hint":{"en":"Use while (!atGoal()) { step(1) } so you don't even have to count!","kk":"Қадам санамай-ақ жету үшін while (!atGoal()) { step(1) } қолдан!","ru":"Используй while (!atGoal()) { step(1) }, чтобы не считать шаги!"},"grid":["....R...","T.TTT..T","........","T...R.T.","R.R.TT.W","TT.WTTTT",".RRR.WRT","RT..T.T."],"start":[2,0,1],"bananas":[[2,5]],"par":3,"starter":"","solution":"while (!atGoal()) {\n  step(1)\n}"},
+{"id":63,"world":7,"title":{"en":"Keep Walking 3","kk":"Тоқтамай жүр 3","ru":"Иди вперёд 3"},"hint":{"en":"Use while (!atGoal()) { step(1) } so you don't even have to count!","kk":"Қадам санамай-ақ жету үшін while (!atGoal()) { step(1) } қолдан!","ru":"Используй while (!atGoal()) { step(1) }, чтобы не считать шаги!"},"grid":["RT.T.T.T","....TW.T",".T...R.T",".......R",".TTTT.T.","TTT.TWRT","TWW.T...","RR.W...."],"start":[3,0,1],"bananas":[[3,6]],"par":3,"starter":"","solution":"while (!atGoal()) {\n  step(1)\n}"},
+{"id":64,"world":7,"title":{"en":"Keep Walking 4","kk":"Тоқтамай жүр 4","ru":"Иди вперёд 4"},"hint":{"en":"Use while (!atGoal()) { step(1) } so you don't even have to count!","kk":"Қадам санамай-ақ жету үшін while (!atGoal()) { step(1) } қолдан!","ru":"Используй while (!atGoal()) { step(1) }, чтобы не считать шаги!"},"grid":["WTR.TT..","T..RR..T",".T.RTTT.","WR.W.T.R","........","RTT.T.TT","T..TT...","R...T..R"],"start":[4,0,1],"bananas":[[4,7]],"par":3,"starter":"","solution":"while (!atGoal()) {\n  step(1)\n}"},
+{"id":65,"world":7,"title":{"en":"Auto-Jumper 1","kk":"Авто-секіргіш 1","ru":"Авто-прыгун 1"},"hint":{"en":"Combine while (!atGoal()) with if (waterAhead()) jump() else step(1)!","kk":"while (!atGoal()) мен if (waterAhead()) jump() else step(1) біріктір!","ru":"Объедини while (!atGoal()) с if (waterAhead()) jump() else step(1)!"},"grid":["W.TW.R..","TTWW..WW","RRTRT.T.","..W..W..","W..W.RT.","WR..RT..","WT..RW.T",".T...W.T"],"start":[3,0,1],"bananas":[[3,7]],"par":7,"starter":"","solution":"while (!atGoal()) {\n  if (waterAhead()) {\n    jump()\n  } else {\n    step(1)\n  }\n}"},
+{"id":66,"world":7,"title":{"en":"Auto-Jumper 2","kk":"Авто-секіргіш 2","ru":"Авто-прыгун 2"},"hint":{"en":"Combine while (!atGoal()) with if (waterAhead()) jump() else step(1)!","kk":"while (!atGoal()) мен if (waterAhead()) jump() else step(1) біріктір!","ru":"Объедини while (!atGoal()) с if (waterAhead()) jump() else step(1)!"},"grid":[".R...T..","R.RT...T",".......T","..TTR...",".W.W.W..","TT.R.TWT","RRWT.T..","......W."],"start":[4,0,1],"bananas":[[4,7]],"par":7,"starter":"","solution":"while (!atGoal()) {\n  if (waterAhead()) {\n    jump()\n  } else {\n    step(1)\n  }\n}"},
+{"id":67,"world":7,"title":{"en":"Auto-Jumper 3","kk":"Авто-секіргіш 3","ru":"Авто-прыгун 3"},"hint":{"en":"Combine while (!atGoal()) with if (waterAhead()) jump() else step(1)!","kk":"while (!atGoal()) мен if (waterAhead()) jump() else step(1) біріктір!","ru":"Объедини while (!atGoal()) с if (waterAhead()) jump() else step(1)!"},"grid":[".W.TRR..",".RTT.WW.","R.......","..TT..T.","WW...TWT","..W..W..","T..RWW.T","..T..T.."],"start":[5,0,1],"bananas":[[5,7]],"par":7,"starter":"","solution":"while (!atGoal()) {\n  if (waterAhead()) {\n    jump()\n  } else {\n    step(1)\n  }\n}"},
+{"id":68,"world":7,"title":{"en":"Auto-Pilot 1","kk":"Автопилот 1","ru":"Автопилот 1"},"hint":{"en":"Use while (!atGoal()) with if (obstacleAhead()) turnRight() else step(1)!","kk":"while (!atGoal()) ішінде if (obstacleAhead()) turnRight() else step(1) қолдан!","ru":"Используй while (!atGoal()) с if (obstacleAhead()) turnRight() else step(1)!"},"grid":["TTTTTTTT","T......T","T.TTTT.T","T.TTTT.T","T.TTTT.T","T.TTTT.T","T......T","TTTTTTTT"],"start":[1,1,1],"bananas":[[1,6],[6,6],[6,1],[3,1]],"par":7,"starter":"","solution":"while (!atGoal()) {\n  if (obstacleAhead()) {\n    turnRight()\n  } else {\n    step(1)\n  }\n}"},
+{"id":69,"world":7,"title":{"en":"Auto-Pilot Left","kk":"Сол жақ автопилот","ru":"Автопилот налево"},"hint":{"en":"Use while (!atGoal()) with if (obstacleAhead()) turnLeft() else step(1)!","kk":"while (!atGoal()) ішінде if (obstacleAhead()) turnLeft() else step(1) қолдан!","ru":"Используй while (!atGoal()) с if (obstacleAhead()) turnLeft() else step(1)!"},"grid":[".T......",".R.RRTR.",".T.R..R.",".R.WR.T.",".T.WW.T.",".R....R.",".RRRRRR.","........"],"start":[0,0,2],"bananas":[[7,7],[0,2],[2,4]],"par":7,"starter":"","solution":"while (!atGoal()) {\n  if (obstacleAhead()) {\n    turnLeft()\n  } else {\n    step(1)\n  }\n}"},
+{"id":70,"world":7,"title":{"en":"Endless Stairs","kk":"Шексіз баспалдақ","ru":"Бесконечная лестница"},"hint":{"en":"Climb with while (!atGoal()) { step(1) turnRight() step(1) turnLeft() } — no counting needed!","kk":"while (!atGoal()) { step(1) turnRight() step(1) turnLeft() } арқылы өрмеле — санаудың қажеті жоқ!","ru":"Поднимайся с while (!atGoal()) { step(1) turnRight() step(1) turnLeft() } — считать не нужно!"},"grid":["TTTTTR.T","TTTTW...","RRRT..RT","TRT..WWT","TT..TRTT","T..TWTWW","..TTWTTT",".TTTTTTT"],"start":[7,0,0],"bananas":[[5,2],[3,4],[1,6]],"par":6,"starter":"","solution":"while (!atGoal()) {\n  step(1)\n  turnRight()\n  step(1)\n  turnLeft()\n}"},
+{"id":71,"world":8,"title":{"en":"Climb Trick 1","kk":"Өрмелеу трюгі 1","ru":"Трюк подъёма 1"},"hint":{"en":"Define def climb() and call it inside repeat(3)!","kk":"def climb() функциясын жасап, оны repeat(3) ішінде шақыр!","ru":"Создай функцию def climb() и вызови её внутри repeat(3)!"},"grid":["TT..RT..","R..T..T.","RR.R..W.","..W..W..","T...RT..","R..TTRR.","T.T.RWR.","TTTTW..T"],"start":[6,1,0],"bananas":[[5,2],[4,3],[3,4]],"par":9,"starter":"","solution":"def climb() {\n  step(1)\n  turnRight()\n  step(1)\n  turnLeft()\n}\nrepeat(3) {\n  climb()\n}"},
+{"id":72,"world":8,"title":{"en":"Climb Trick 2","kk":"Өрмелеу трюгі 2","ru":"Трюк подъёма 2"},"hint":{"en":"Define def climb() and call it inside repeat(4)!","kk":"def climb() функциясын жасап, оны repeat(4) ішінде шақыр!","ru":"Создай функцию def climb() и вызови её внутри repeat(4)!"},"grid":[".TT.....","....T...",".W......",".WW...TT",".......T","T..WW..W","R....TRT","RTT.R..."],"start":[6,1,0],"bananas":[[5,2],[4,3],[3,4],[2,5]],"par":9,"starter":"","solution":"def climb() {\n  step(1)\n  turnRight()\n  step(1)\n  turnLeft()\n}\nrepeat(4) {\n  climb()\n}"},
+{"id":73,"world":8,"title":{"en":"Climb Trick 3","kk":"Өрмелеу трюгі 3","ru":"Трюк подъёма 3"},"hint":{"en":"Define def climb() and call it inside repeat(5)!","kk":"def climb() функциясын жасап, оны repeat(5) ішінде шақыр!","ru":"Создай функцию def climb() и вызови её внутри repeat(5)!"},"grid":[".RW.WR..","T.R.....",".T....W.","R......T","....W.RT","T.....TT","T....T..","......T."],"start":[6,1,0],"bananas":[[5,2],[4,3],[3,4],[2,5],[1,6]],"par":9,"starter":"","solution":"def climb() {\n  step(1)\n  turnRight()\n  step(1)\n  turnLeft()\n}\nrepeat(5) {\n  climb()\n}"},
+{"id":74,"world":8,"title":{"en":"Climb Trick 4","kk":"Өрмелеу трюгі 4","ru":"Трюк подъёма 4"},"hint":{"en":"Define def climb() and call it inside repeat(3)!","kk":"def climb() функциясын жасап, оны repeat(3) ішінде шақыр!","ru":"Создай функцию def climb() и вызови её внутри repeat(3)!"},"grid":["R.T.RR..",".....T.T",".T..T.T.","......TW","WT..R..T","...T..TT","R.T..WT.","RTT....W"],"start":[6,1,0],"bananas":[[5,2],[4,3],[3,4]],"par":9,"starter":"","solution":"def climb() {\n  step(1)\n  turnRight()\n  step(1)\n  turnLeft()\n}\nrepeat(3) {\n  climb()\n}"},
+{"id":75,"world":8,"title":{"en":"Climb Trick 5","kk":"Өрмелеу трюгі 5","ru":"Трюк подъёма 5"},"hint":{"en":"Define def climb() and call it inside repeat(4)!","kk":"def climb() функциясын жасап, оны repeat(4) ішінде шақыр!","ru":"Создай функцию def climb() и вызови её внутри repeat(4)!"},"grid":[".T....R.","T..W.TTT","WTRT....","R.R...W.","T.......","....T.R.","R.TR.RRT",".T...T.T"],"start":[6,1,0],"bananas":[[5,2],[4,3],[3,4],[2,5]],"par":9,"starter":"","solution":"def climb() {\n  step(1)\n  turnRight()\n  step(1)\n  turnLeft()\n}\nrepeat(4) {\n  climb()\n}"},
+{"id":76,"world":8,"title":{"en":"Bridge Builder 1","kk":"Көпір шебері 1","ru":"Строитель мостов 1"},"hint":{"en":"Create def hopSide() to cross one side and turn, then repeat(3)!","kk":"Бір жақтан өтіп бұрылатын def hopSide() жасап, repeat(3) қолдан!","ru":"Создай def hopSide() для перехода стороны с поворотом и повтори 3 раза!"},"grid":["..R.W.T.","...W..T.","T...R..W",".T.T.WR.","..T...WR","T..W..T.",".W..T.WR",".R.T.T.."],"start":[1,1,1],"bananas":[[1,5],[5,5],[5,1]],"par":9,"starter":"","solution":"def hopSide() {\n  step(1)\n  jump()\n  step(1)\n  turnRight()\n}\nrepeat(3) {\n  hopSide()\n}"},
+{"id":77,"world":8,"title":{"en":"Bridge Builder 2","kk":"Көпір шебері 2","ru":"Строитель мостов 2"},"hint":{"en":"Create def hopSide() to cross one side and turn, then repeat(3)!","kk":"Бір жақтан өтіп бұрылатын def hopSide() жасап, repeat(3) қолдан!","ru":"Создай def hopSide() для перехода стороны с поворотом и повтори 3 раза!"},"grid":[".R..T..W","W..W..R.","..T.R..R","T.W.WWT.",".TR.....","...W..T.","W..T.TT.","W.RW...."],"start":[1,1,1],"bananas":[[1,5],[5,5],[5,1]],"par":9,"starter":"","solution":"def hopSide() {\n  step(1)\n  jump()\n  step(1)\n  turnRight()\n}\nrepeat(3) {\n  hopSide()\n}"},
+{"id":78,"world":8,"title":{"en":"Bridge Builder 3","kk":"Көпір шебері 3","ru":"Строитель мостов 3"},"hint":{"en":"Create def hopSide() to cross one side and turn, then repeat(3)!","kk":"Бір жақтан өтіп бұрылатын def hopSide() жасап, repeat(3) қолдан!","ru":"Создай def hopSide() для перехода стороны с поворотом и повтори 3 раза!"},"grid":["..TT..RT","...W..RR","W..WT..T","..T.TWT.","TWT.....","...W...W","........",".....W.T"],"start":[1,1,1],"bananas":[[1,5],[5,5],[5,1]],"par":9,"starter":"","solution":"def hopSide() {\n  step(1)\n  jump()\n  step(1)\n  turnRight()\n}\nrepeat(3) {\n  hopSide()\n}"},
+{"id":79,"world":8,"title":{"en":"Bridge Builder 4","kk":"Көпір шебері 4","ru":"Строитель мостов 4"},"hint":{"en":"Create def hopSide() to cross one side and turn, then repeat(3)!","kk":"Бір жақтан өтіп бұрылатын def hopSide() жасап, repeat(3) қолдан!","ru":"Создай def hopSide() для перехода стороны с поворотом и повтори 3 раза!"},"grid":[".T.....T","W..W..WT","W.RW....",".WR..WTT","T..W..T.","...W..RW","R.R.TTRR","TT......"],"start":[1,1,1],"bananas":[[1,5],[5,5],[5,1]],"par":9,"starter":"","solution":"def hopSide() {\n  step(1)\n  jump()\n  step(1)\n  turnRight()\n}\nrepeat(3) {\n  hopSide()\n}"},
+{"id":80,"world":8,"title":{"en":"Bridge Builder 5","kk":"Көпір шебері 5","ru":"Строитель мостов 5"},"hint":{"en":"Create def hopSide() to cross one side and turn, then repeat(3)!","kk":"Бір жақтан өтіп бұрылатын def hopSide() жасап, repeat(3) қолдан!","ru":"Создай def hopSide() для перехода стороны с поворотом и повтори 3 раза!"},"grid":["W..T.TT.","W..W....","....R...",".W..WWRR","........","...W..TR","TR..TT..","..T...R."],"start":[1,1,1],"bananas":[[1,5],[5,5],[5,1]],"par":9,"starter":"","solution":"def hopSide() {\n  step(1)\n  jump()\n  step(1)\n  turnRight()\n}\nrepeat(3) {\n  hopSide()\n}"},
+{"id":81,"world":9,"title":{"en":"Jungle Spiral 1","kk":"Джунгли шиыршығы 1","ru":"Спираль джунглей 1"},"hint":{"en":"Beat this spiral with while (!atGoal()) and turnRight() on obstacles!","kk":"Шиыршықтан өту үшін while (!atGoal()) және кедергіде turnRight() қолдан!","ru":"Пройди спираль с while (!atGoal()) и turnRight() перед преградой!"},"grid":["........","TTTTTTT.","TTTTTTT.","TTTTTTT.","TTTTTTT.","TTTTTTT.","TTTTTTT.","........"],"start":[0,0,1],"bananas":[[4,7],[7,0]],"par":7,"starter":"","solution":"while (!atGoal()) {\n  if (obstacleAhead()) {\n    turnRight()\n  } else {\n    step(1)\n  }\n}"},
+{"id":82,"world":9,"title":{"en":"Reverse Spiral 1","kk":"Кері шиыршық 1","ru":"Обратная спираль 1"},"hint":{"en":"Follow the corridor using while (!atGoal()) and turnLeft() at walls!","kk":"while (!atGoal()) және қабырғада turnLeft() қолданып дәлізбен жүр!","ru":"Иди по коридору с while (!atGoal()) и turnLeft() у стен!"},"grid":["........","TTTTTTT.","TTTTTTT.","TTTTTTT.","TTTTTTT.","TTTTTTT.","TTTTTTT.","........"],"start":[7,0,1],"bananas":[[3,7],[0,0]],"par":7,"starter":"","solution":"while (!atGoal()) {\n  if (obstacleAhead()) {\n    turnLeft()\n  } else {\n    step(1)\n  }\n}"},
+{"id":83,"world":9,"title":{"en":"Jungle Spiral 2","kk":"Джунгли шиыршығы 2","ru":"Спираль джунглей 2"},"hint":{"en":"Beat this spiral with while (!atGoal()) and turnRight() on obstacles!","kk":"Шиыршықтан өту үшін while (!atGoal()) және кедергіде turnRight() қолдан!","ru":"Пройди спираль с while (!atGoal()) и turnRight() перед преградой!"},"grid":["........","TTTTTTT.","TTTTTTT.",".TTTTTT.",".TTTTTT.",".TTTTTT.",".TTTTTT.","........"],"start":[0,0,1],"bananas":[[6,7],[3,0]],"par":7,"starter":"","solution":"while (!atGoal()) {\n  if (obstacleAhead()) {\n    turnRight()\n  } else {\n    step(1)\n  }\n}"},
+{"id":84,"world":9,"title":{"en":"Reverse Spiral 2","kk":"Кері шиыршық 2","ru":"Обратная спираль 2"},"hint":{"en":"Follow the corridor using while (!atGoal()) and turnLeft() at walls!","kk":"while (!atGoal()) және қабырғада turnLeft() қолданып дәлізбен жүр!","ru":"Иди по коридору с while (!atGoal()) и turnLeft() у стен!"},"grid":["........",".TTTTTT.",".TTTTTT.",".TTTTTT.",".TTTTTT.","TTTTTTT.","TTTTTTT.","........"],"start":[7,0,1],"bananas":[[1,7],[4,0]],"par":7,"starter":"","solution":"while (!atGoal()) {\n  if (obstacleAhead()) {\n    turnLeft()\n  } else {\n    step(1)\n  }\n}"},
+{"id":85,"world":9,"title":{"en":"Jungle Spiral 3","kk":"Джунгли шиыршығы 3","ru":"Спираль джунглей 3"},"hint":{"en":"Beat this spiral with while (!atGoal()) and turnRight() on obstacles!","kk":"Шиыршықтан өту үшін while (!atGoal()) және кедергіде turnRight() қолдан!","ru":"Пройди спираль с while (!atGoal()) и turnRight() перед преградой!"},"grid":["........","TTTTTTT.","....TTT.",".TTTTTT.",".TTTTTT.",".TTTTTT.",".TTTTTT.","........"],"start":[0,0,1],"bananas":[[7,6],[2,3]],"par":7,"starter":"","solution":"while (!atGoal()) {\n  if (obstacleAhead()) {\n    turnRight()\n  } else {\n    step(1)\n  }\n}"},
+{"id":86,"world":9,"title":{"en":"Reverse Spiral 3","kk":"Кері шиыршық 3","ru":"Обратная спираль 3"},"hint":{"en":"Follow the corridor using while (!atGoal()) and turnLeft() at walls!","kk":"while (!atGoal()) және қабырғада turnLeft() қолданып дәлізбен жүр!","ru":"Иди по коридору с while (!atGoal()) и turnLeft() у стен!"},"grid":["........",".TTTTTT.",".TTTTTT.",".TTTTTT.",".TTTTTT.","....TTT.","TTTTTTT.","........"],"start":[7,0,1],"bananas":[[0,6],[5,3]],"par":7,"starter":"","solution":"while (!atGoal()) {\n  if (obstacleAhead()) {\n    turnLeft()\n  } else {\n    step(1)\n  }\n}"},
+{"id":87,"world":9,"title":{"en":"Jungle Spiral 4","kk":"Джунгли шиыршығы 4","ru":"Спираль джунглей 4"},"hint":{"en":"Beat this spiral with while (!atGoal()) and turnRight() on obstacles!","kk":"Шиыршықтан өту үшін while (!atGoal()) және кедергіде turnRight() қолдан!","ru":"Пройди спираль с while (!atGoal()) и turnRight() перед преградой!"},"grid":["........","TTTTTTT.","......T.",".TTTT.T.",".TTTT.T.",".TTTTTT.",".TTTTTT.","........"],"start":[0,0,1],"bananas":[[7,4],[4,5]],"par":7,"starter":"","solution":"while (!atGoal()) {\n  if (obstacleAhead()) {\n    turnRight()\n  } else {\n    step(1)\n  }\n}"},
+{"id":88,"world":9,"title":{"en":"Reverse Spiral 4","kk":"Кері шиыршық 4","ru":"Обратная спираль 4"},"hint":{"en":"Follow the corridor using while (!atGoal()) and turnLeft() at walls!","kk":"while (!atGoal()) және қабырғада turnLeft() қолданып дәлізбен жүр!","ru":"Иди по коридору с while (!atGoal()) и turnLeft() у стен!"},"grid":["........",".TTTTTT.",".TTTTTT.",".TTTT.T.",".TTTT.T.","......T.","TTTTTTT.","........"],"start":[7,0,1],"bananas":[[0,4],[3,5]],"par":7,"starter":"","solution":"while (!atGoal()) {\n  if (obstacleAhead()) {\n    turnLeft()\n  } else {\n    step(1)\n  }\n}"},
+{"id":89,"world":9,"title":{"en":"Jungle Spiral 5","kk":"Джунгли шиыршығы 5","ru":"Спираль джунглей 5"},"hint":{"en":"Beat this spiral with while (!atGoal()) and turnRight() on obstacles!","kk":"Шиыршықтан өту үшін while (!atGoal()) және кедергіде turnRight() қолдан!","ru":"Пройди спираль с while (!atGoal()) и turnRight() перед преградой!"},"grid":["........","TTTTTTT.","......T.",".TTTT.T.",".TTTT.T.",".T....T.",".TTTTTT.","........"],"start":[0,0,1],"bananas":[[7,2],[5,2]],"par":7,"starter":"","solution":"while (!atGoal()) {\n  if (obstacleAhead()) {\n    turnRight()\n  } else {\n    step(1)\n  }\n}"},
+{"id":90,"world":9,"title":{"en":"Reverse Spiral 5","kk":"Кері шиыршық 5","ru":"Обратная спираль 5"},"hint":{"en":"Follow the corridor using while (!atGoal()) and turnLeft() at walls!","kk":"while (!atGoal()) және қабырғада turnLeft() қолданып дәлізбен жүр!","ru":"Иди по коридору с while (!atGoal()) и turnLeft() у стен!"},"grid":["........",".TTTTTT.",".T....T.",".TTTT.T.",".TTTT.T.","......T.","TTTTTTT.","........"],"start":[7,0,1],"bananas":[[0,2],[2,2]],"par":7,"starter":"","solution":"while (!atGoal()) {\n  if (obstacleAhead()) {\n    turnLeft()\n  } else {\n    step(1)\n  }\n}"},
+{"id":91,"world":10,"title":{"en":"River Maze 1","kk":"Өзен лабиринті 1","ru":"Речной лабиринт 1"},"hint":{"en":"Nest if (obstacleAhead()) inside the else branch of if (waterAhead())!","kk":"if (waterAhead()) шартының else бөлігіне if (obstacleAhead()) сал!","ru":"Вложи if (obstacleAhead()) внутрь ветки else у if (waterAhead())!"},"grid":["...W....",".TTTTTT.",".TTTTTT.",".TTTTTTW",".TTTTTT.",".TTTTTT.",".TTTTTT.","........"],"start":[0,0,1],"bananas":[[0,7],[7,7],[7,0],[2,0]],"par":11,"starter":"","solution":"while (!atGoal()) {\n  if (waterAhead()) {\n    jump()\n  } else {\n    if (obstacleAhead()) {\n      turnRight()\n    } else {\n      step(1)\n    }\n  }\n}"},
+{"id":92,"world":10,"title":{"en":"River Maze 2","kk":"Өзен лабиринті 2","ru":"Речной лабиринт 2"},"hint":{"en":"Nest if (obstacleAhead()) inside the else branch of if (waterAhead())!","kk":"if (waterAhead()) шартының else бөлігіне if (obstacleAhead()) сал!","ru":"Вложи if (obstacleAhead()) внутрь ветки else у if (waterAhead())!"},"grid":["...W....",".TTTTTT.",".TTTTTT.",".TTTTTTW",".TTTTTT.",".TTTTTT.",".TTTTTT.","....W..."],"start":[0,0,1],"bananas":[[0,7],[7,7],[7,0],[2,0]],"par":11,"starter":"","solution":"while (!atGoal()) {\n  if (waterAhead()) {\n    jump()\n  } else {\n    if (obstacleAhead()) {\n      turnRight()\n    } else {\n      step(1)\n    }\n  }\n}"},
+{"id":93,"world":10,"title":{"en":"River Maze 3","kk":"Өзен лабиринті 3","ru":"Речной лабиринт 3"},"hint":{"en":"Nest if (obstacleAhead()) inside the else branch of if (waterAhead())!","kk":"if (waterAhead()) шартының else бөлігіне if (obstacleAhead()) сал!","ru":"Вложи if (obstacleAhead()) внутрь ветки else у if (waterAhead())!"},"grid":["...W....",".TTTTTT.",".TTTTTT.",".TTTTTTW","WTTTTTT.",".TTTTTT.",".TTTTTT.","....W..."],"start":[0,0,1],"bananas":[[0,7],[7,7],[7,0],[2,0]],"par":11,"starter":"","solution":"while (!atGoal()) {\n  if (waterAhead()) {\n    jump()\n  } else {\n    if (obstacleAhead()) {\n      turnRight()\n    } else {\n      step(1)\n    }\n  }\n}"},
+{"id":94,"world":10,"title":{"en":"Island Spiral","kk":"Арал шиыршығы","ru":"Островная спираль"},"hint":{"en":"while (!atGoal()): if water is ahead jump(), else if an obstacle is ahead turnRight(), else step(1).","kk":"while (!atGoal()): алда су болса jump(), әйтпесе алда кедергі болса turnRight(), әйтпесе step(1).","ru":"while (!atGoal()): если впереди вода — jump(), иначе если препятствие — turnRight(), иначе step(1)."},"grid":["...W....",".TTTTTT.",".T....T.","WR.TT.T.",".RWTR.TW",".T.T..T.",".T.RTRT.",".T...W.."],"start":[7,0,0],"bananas":[[0,7],[7,3],[2,5],[5,4]],"par":11,"starter":"","solution":"while (!atGoal()) {\n  if (waterAhead()) {\n    jump()\n  } else {\n    if (obstacleAhead()) {\n      turnRight()\n    } else {\n      step(1)\n    }\n  }\n}"},
+{"id":95,"world":10,"title":{"en":"Left River Maze","kk":"Сол жақ өзен лабиринті","ru":"Левый речной лабиринт"},"hint":{"en":"Same smart loop, but turn LEFT at trees: put if (obstacleAhead()) { turnLeft() } inside the else of if (waterAhead())!","kk":"Сол ақылды цикл, бірақ ағашта СОЛҒА бұрыл: if (waterAhead()) шартының else бөлігіне if (obstacleAhead()) { turnLeft() } сал!","ru":"Тот же умный цикл, но у деревьев поворачивай НАЛЕВО: вложи if (obstacleAhead()) { turnLeft() } в else у if (waterAhead())!"},"grid":["...W....",".TRRRTR.",".T....T.","WR.TT.R.",".R.TRWRW",".T..T.T.",".TTRR.T.","..W...R."],"start":[7,7,0],"bananas":[[0,0],[7,4],[2,2],[5,3]],"par":11,"starter":"","solution":"while (!atGoal()) {\n  if (waterAhead()) {\n    jump()\n  } else {\n    if (obstacleAhead()) {\n      turnLeft()\n    } else {\n      step(1)\n    }\n  }\n}"},
+{"id":96,"world":10,"title":{"en":"Grand Temple 1","kk":"Ұлы ғибадатхана 1","ru":"Великий храм 1"},"hint":{"en":"Jump over water, turn right at trees, and step forward until every banana is collected!","kk":"Судан секір, ағаштан оңға бұрыл және барлық банан жиналғанша алға жүр!","ru":"Прыгай через воду, поворачивай направо у деревьев и шагай до всех бананов!"},"grid":["...W....","TTTTTTT.","......T.",".TTTT.TW",".TTTT.T.",".T....T.",".TTTTTT.","........"],"start":[0,0,1],"bananas":[[0,7],[7,7],[7,0],[2,5],[5,2]],"par":11,"starter":"","solution":"while (!atGoal()) {\n  if (waterAhead()) {\n    jump()\n  } else {\n    if (obstacleAhead()) {\n      turnRight()\n    } else {\n      step(1)\n    }\n  }\n}"},
+{"id":97,"world":10,"title":{"en":"Grand Temple 2","kk":"Ұлы ғибадатхана 2","ru":"Великий храм 2"},"hint":{"en":"Jump over water, turn right at trees, and step forward until every banana is collected!","kk":"Судан секір, ағаштан оңға бұрыл және барлық банан жиналғанша алға жүр!","ru":"Прыгай через воду, поворачивай направо у деревьев и шагай до всех бананов!"},"grid":["...W....","TTTTTTT.","......T.",".TTTT.TW",".TTTT.T.",".T....T.",".TTTTTT.","....W..."],"start":[0,0,1],"bananas":[[0,7],[7,7],[7,0],[2,5],[5,2]],"par":11,"starter":"","solution":"while (!atGoal()) {\n  if (waterAhead()) {\n    jump()\n  } else {\n    if (obstacleAhead()) {\n      turnRight()\n    } else {\n      step(1)\n    }\n  }\n}"},
+{"id":98,"world":10,"title":{"en":"Grand Temple 3","kk":"Ұлы ғибадатхана 3","ru":"Великий храм 3"},"hint":{"en":"Jump over water, turn right at trees, and step forward until every banana is collected!","kk":"Судан секір, ағаштан оңға бұрыл және барлық банан жиналғанша алға жүр!","ru":"Прыгай через воду, поворачивай направо у деревьев и шагай до всех бананов!"},"grid":["...W....","TTTTTTT.","......T.",".TTTT.TW","WTTTT.T.",".T....T.",".TTTTTT.","....W..."],"start":[0,0,1],"bananas":[[0,7],[7,7],[7,0],[2,5],[5,2]],"par":11,"starter":"","solution":"while (!atGoal()) {\n  if (waterAhead()) {\n    jump()\n  } else {\n    if (obstacleAhead()) {\n      turnRight()\n    } else {\n      step(1)\n    }\n  }\n}"},
+{"id":99,"world":10,"title":{"en":"Grand Temple 4","kk":"Ұлы ғибадатхана 4","ru":"Великий храм 4"},"hint":{"en":"Jump over water, turn right at trees, and step forward until every banana is collected!","kk":"Судан секір, ағаштан оңға бұрыл және барлық банан жиналғанша алға жүр!","ru":"Прыгай через воду, поворачивай направо у деревьев и шагай до всех бананов!"},"grid":["...W....","TTTTTTT.","...W..T.",".TTTT.TW","WTTTT.T.",".T....T.",".TTTTTT.","....W..."],"start":[0,0,1],"bananas":[[0,7],[7,7],[7,0],[2,5],[5,2]],"par":11,"starter":"","solution":"while (!atGoal()) {\n  if (waterAhead()) {\n    jump()\n  } else {\n    if (obstacleAhead()) {\n      turnRight()\n    } else {\n      step(1)\n    }\n  }\n}"},
+{"id":100,"world":10,"title":{"en":"The Golden Banana (Final Boss)","kk":"Алтын банан (Финал)","ru":"Золотой банан (Финал)"},"hint":{"en":"Final boss! This path turns BOTH ways. Make def smartTurn() { turnRight(), and if still blocked, turnRight() twice more }. Then use it in while (!atGoal()): jump() over water, smartTurn() at obstacles, else step(1).","kk":"Финал! Бұл жол ЕКІ жаққа да бұрылады. def smartTurn() жаса: turnRight(), ал әлі де кедергі болса, тағы екі рет turnRight(). Сосын оны while (!atGoal()) ішінде қолдан: судан jump(), кедергіде smartTurn(), әйтпесе step(1).","ru":"Финал! Эта дорога поворачивает В ОБЕ стороны. Создай def smartTurn(): turnRight(), а если впереди всё ещё препятствие — ещё два раза turnRight(). Затем используй её в while (!atGoal()): прыгай jump() через воду, smartTurn() у препятствий, иначе step(1)."},"grid":["....W...",".TRTTRR.",".R..W...","WT.RTTTT",".R...W..",".TTTTTT.",".RT.W...",".TT....T"],"start":[7,0,0],"bananas":[[0,7],[2,2],[4,7],[6,3],[7,5]],"par":18,"starter":"","solution":"def smartTurn() {\n  turnRight()\n  if (obstacleAhead()) {\n    turnRight()\n    turnRight()\n  }\n}\nwhile (!atGoal()) {\n  if (waterAhead()) {\n    jump()\n  } else {\n    if (obstacleAhead()) {\n      smartTurn()\n    } else {\n      step(1)\n    }\n  }\n}","concepts":["while","nestedIf","def"]}
+];
+const TUTORIALS = {"1":{"badge":{"en":"NEW COMMAND: step()","kk":"ЖАҢА КОМАНДА: step()","ru":"НОВАЯ КОМАНДА: step()"},"title":{"en":"Walking Forward","kk":"Алға жүру","ru":"Движение вперёд"},"body":{"en":"Welcome to Jungle Coder! To move the monkey forward, use step(n), where n is the number of tiles to walk. Look at the golden arrow on the monkey to see which way it faces. Collect every banana 🍌, then walk onto the door 🚪 to finish. The door hides in a new spot each time you open a level!","kk":"Джунгли кодеріне қош келдің! Маймылды алға жүргізу үшін step(n) командасын қолдан — мұндағы n қанша торкөз жүретінін білдіреді. Маймылдың бағытын сары жебе көрсетеді. Барлық бананды 🍌 жина да, есікке 🚪 бар — сонда деңгей аяқталады. Деңгейді ашқан сайын есік жаңа жерде тұрады!","ru":"Добро пожаловать в Jungle Coder! Чтобы обезьянка пошла вперёд, используй step(n), где n — количество клеток. Жёлтая стрелка показывает, куда она смотрит. Собери все бананы 🍌 и зайди на дверь 🚪 — тогда уровень пройден. Каждый раз, когда ты открываешь уровень, дверь стоит в новом месте!"},"example":"step(4)"},"3":{"badge":{"en":"NEW COMMAND: turnRight()","kk":"ЖАҢА КОМАНДА: turnRight()","ru":"НОВАЯ КОМАНДА: turnRight()"},"title":{"en":"Turning Right","kk":"Оңға бұрылу","ru":"Поворот направо"},"body":{"en":"Sometimes the banana is around a corner! Use turnRight() to rotate the monkey 90° clockwise without leaving its tile, then use step() to walk in the new direction.","kk":"Кейде банан бұрылыстың ар жағында тұрады! Маймылды орнында сағат тілімен 90°-қа бұру үшін turnRight() қолдан, содан кейін step() арқылы алға жүр.","ru":"Иногда банан прячется за углом! Используй turnRight(), чтобы повернуть обезьянку на 90° по часовой стрелке, а затем шагай дальше командой step()."},"example":"step(4)\nturnRight()\nstep(3)"},"4":{"badge":{"en":"NEW COMMAND: turnLeft()","kk":"ЖАҢА КОМАНДА: turnLeft()","ru":"НОВАЯ КОМАНДА: turnLeft()"},"title":{"en":"Turning Left","kk":"Солға бұрылу","ru":"Поворот налево"},"body":{"en":"Now you can turn both ways! Use turnLeft() to rotate the monkey 90° counter-clockwise. Combine step(), turnRight(), and turnLeft() to navigate around trees and rocks.","kk":"Енді екі жаққа да бұрыла аласың! Сағат тіліне қарсы 90°-қа бұрылу үшін turnLeft() қолдан. Ағаштар мен тастарды айналып өту үшін step(), turnRight() және turnLeft() командаларын біріктір.","ru":"Теперь можно поворачивать в обе стороны! Используй turnLeft(), чтобы повернуть на 90° против часовой стрелки. Сочетай повороты и шаги, чтобы обходить препятствия."},"example":"step(4)\nturnLeft()\nstep(3)"},"11":{"badge":{"en":"NEW CONCEPT: repeat()","kk":"ЖАҢА ТҮСІНІК: repeat()","ru":"НОВАЯ ТЕМА: repeat()"},"title":{"en":"Loops Save Time!","kk":"Циклдер уақытты үнемдейді!","ru":"Циклы экономят время!"},"body":{"en":"Instead of writing the same commands over and over, put them inside repeat(n) { ... }. Everything between { and } will run n times automatically!","kk":"Бірдей командаларды қайта-қайта жазудың орнына, оларды repeat(n) { ... } ішіне сал. { және } жақшаларының арасындағы код n рет автоматты түрде орындалады!","ru":"Вместо того чтобы писать одни и те же команды много раз, помести их внутрь repeat(n) { ... }. Всё между { и } выполнится ровно n раз!"},"example":"repeat(4) {\n  step(3)\n  turnRight()\n}"},"21":{"badge":{"en":"NEW CONCEPT: Nested Loops","kk":"ЖАҢА ТҮСІНІК: Кірістірілген цикл","ru":"НОВАЯ ТЕМА: Вложенные циклы"},"title":{"en":"A Loop Inside a Loop","kk":"Цикл ішіндегі цикл","ru":"Цикл внутри цикла"},"body":{"en":"You can place one repeat() inside another repeat()! The inner loop finishes completely during each single turn of the outer loop.","kk":"Бір repeat() циклін екінші repeat() ішіне орналастыруға болады! Сыртқы циклдің әр айналымында ішкі цикл толық орындалып шығады.","ru":"Можно поставить один repeat() внутрь другого! На каждом шаге внешнего цикла внутренний цикл выполняется полностью."},"example":"repeat(4) {\n  repeat(4) {\n    step(1)\n  }\n  turnRight()\n}"},"31":{"badge":{"en":"NEW COMMAND: jump()","kk":"ЖАҢА КОМАНДА: jump()","ru":"НОВАЯ КОМАНДА: jump()"},"title":{"en":"Leaping Over Hazards","kk":"Кедергіден секіріп өту","ru":"Прыжок через преграды"},"body":{"en":"The monkey can't walk into water or rocks, but jump() leaps 2 tiles forward—landing safely on the grass on the other side!","kk":"Маймыл суға немесе тасқа кіре алмайды, бірақ jump() командасы 2 торкөз алға секіріп, арғы беттегі шөпке қауіпсіз қонады!","ru":"Обезьянка не может наступить на воду или камень, но команда jump() прыгает на 2 клетки вперёд — прямо на безопасную траву за преградой!"},"example":"step(1)\njump()\nstep(1)"},"41":{"badge":{"en":"NEW CONCEPT: if (waterAhead())","kk":"ЖАҢА ТҮСІНІК: if (waterAhead())","ru":"НОВАЯ ТЕМА: if (waterAhead())"},"title":{"en":"Making Smart Decisions","kk":"Ақылды шешім қабылдау","ru":"Умные решения"},"body":{"en":"With if (waterAhead()), the monkey checks the tile right in front of it. If it sees water, it jumps! Otherwise (else), it takes a normal step.","kk":"if (waterAhead()) шарты арқылы маймыл дәл алдындағы торкөзді тексереді. Егер су болса — секіреді, әйтпесе (else) — жай ғана алға қадам басады.","ru":"С помощью if (waterAhead()) обезьянка проверяет клетку прямо перед собой. Если там вода — прыгает, иначе (else) — делает обычный шаг."},"example":"if (waterAhead()) {\n  jump()\n} else {\n  step(1)\n}"},"46":{"badge":{"en":"NEW SENSOR: obstacleAhead()","kk":"ЖАҢА СЕНСОР: obstacleAhead()","ru":"НОВЫЙ ДАТЧИК: obstacleAhead()"},"title":{"en":"Detecting Any Obstacle","kk":"Кез келген кедергіні сезу","ru":"Обнаружение препятствий"},"body":{"en":"obstacleAhead() is true whenever a tree, rock, water, or the edge of the board is right in front of the monkey. Use it to turn automatically at corners!","kk":"Алда ағаш, тас, су немесе алаңның шеті болса, obstacleAhead() ақиқат болады. Бұрыштарда автоматты түрде бұрылу үшін қолдан!","ru":"obstacleAhead() срабатывает, если прямо впереди дерево, камень, вода или край поля. Используй его, чтобы автоматически поворачивать в углах!"},"example":"repeat(15) {\n  if (obstacleAhead()) {\n    turnRight()\n  }\n  step(1)\n}"},"51":{"badge":{"en":"CONCEPT: if / else","kk":"ТҮСІНІК: if / else","ru":"ТЕМА: if / else"},"title":{"en":"Either This OR That","kk":"Не оны, не мұны таңдау","ru":"Либо это, либо то"},"body":{"en":"An if / else block guarantees the monkey does exactly ONE action each turn: jump (or turn) if blocked, else step forward.","kk":"if / else блогы әр қадамда маймылдың тек БІР әрекетті орындауын қамтамасыз етеді: кедергі болса секіреді (не бұрылады), әйтпесе алға жүреді.","ru":"Блок if / else гарантирует, что за один шаг обезьянка сделает ровно ОДНО действие: прыгнет (или повернёт) перед преградой, иначе пойдёт вперёд."},"example":"if (obstacleAhead()) {\n  jump()\n} else {\n  step(1)\n}"},"61":{"badge":{"en":"NEW CONCEPT: while (!atGoal())","kk":"ЖАҢА ТҮСІНІК: while (!atGoal())","ru":"НОВАЯ ТЕМА: while (!atGoal())"},"title":{"en":"Keep Going Until Done!","kk":"Бәрін жинағанша тоқтама!","ru":"Иди, пока цель не достигнута!"},"body":{"en":"Tired of counting steps? while (!atGoal()) { ... } repeats your code automatically until EVERY banana on the board is collected!","kk":"Қадам санаудан шаршадың ба? while (!atGoal()) { ... } алаңдағы БАРЛЫҚ банан жиналғанша кодыңды автоматты түрде қайталай береді!","ru":"Надоело считать шаги? while (!atGoal()) { ... } будет повторять твой код автоматически, пока не соберёт ВСЕ бананы на карте!"},"example":"while (!atGoal()) {\n  step(1)\n}"},"71":{"badge":{"en":"NEW CONCEPT: def functions","kk":"ЖАҢА ТҮСІНІК: def функциялары","ru":"НОВАЯ ТЕМА: функции def"},"title":{"en":"Teach the Monkey New Tricks","kk":"Маймылға жаңа трюк үйрет","ru":"Научи обезьянку новым трюкам"},"body":{"en":"With def climb() { ... }, you bundle several commands into one custom word! Then call climb() anywhere in your code to run all of them.","kk":"def climb() { ... } арқылы бірнеше команданы бір сөзге біріктіре аласың! Кейін кодыңның кез келген жерінде climb() деп шақырсаң жеткілікті.","ru":"С помощью def climb() { ... } можно объединить несколько команд в одно своё слово! Затем просто вызывай climb() в нужном месте программы."},"example":"def climb() {\n  step(1)\n  turnRight()\n  step(1)\n  turnLeft()\n}\nrepeat(3) {\n  climb()\n}"},"81":{"badge":{"en":"CHALLENGE: Maze Autopilot","kk":"СЫНАҚ: Лабиринт автопилоты","ru":"ИСПЫТАНИЕ: Автопилот в лабиринте"},"title":{"en":"Solving Spirals with 5 Lines","kk":"Шиыршықты 5 жолмен шешу","ru":"Спираль за 5 строк кода"},"body":{"en":"Combine while (!atGoal()) with if (obstacleAhead()) to guide the monkey through an entire spiral maze automatically!","kk":"while (!atGoal()) мен if (obstacleAhead()) командаларын біріктірсең, маймыл бүкіл шиыршық лабиринттен өзі өтіп шығады!","ru":"Объедини while (!atGoal()) и if (obstacleAhead()), и обезьянка сама пройдёт весь спиральный лабиринт!"},"example":"while (!atGoal()) {\n  if (obstacleAhead()) {\n    turnRight()\n  } else {\n    step(1)\n  }\n}"},"91":{"badge":{"en":"GRAND MASTER: Nested if/else","kk":"ҰЛЫ ШЕБЕР: Кірістірілген if/else","ru":"ГРАНД-МАСТЕР: Вложенный if/else"},"title":{"en":"Master of the Jungle","kk":"Джунгли шебері","ru":"Повелитель джунглей"},"body":{"en":"For the final 10 levels, check waterAhead() first to jump(), and inside the else block check obstacleAhead() to turnRight() before stepping!","kk":"Соңғы 10 деңгейде алдымен waterAhead() арқылы судан секіріп (jump), ал else ішінде obstacleAhead() арқылы ағаштан оңға бұрыл (turnRight)!","ru":"В финальных 10 уровнях сначала проверяй waterAhead(), чтобы прыгнуть (jump), а внутри else проверяй obstacleAhead(), чтобы повернуть направо!"},"example":"while (!atGoal()) {\n  if (waterAhead()) {\n    jump()\n  } else {\n    if (obstacleAhead()) {\n      turnRight()\n    } else {\n      step(1)\n    }\n  }\n}"}};
+const DIRS = [[-1,0],[0,1],[1,0],[0,-1]];
+
+// ===================== Safe storage =====================
+function lsGet(key) {
+  try { return window.localStorage.getItem(key); } catch (e) { return null; }
+}
+function lsSet(key, val) {
+  try { window.localStorage.setItem(key, val); return true; } catch (e) { return false; }
+}
+function lsJSON(key, fallback) {
+  try {
+    const raw = lsGet(key);
+    if (raw === null || raw === undefined) return fallback;
+    const v = JSON.parse(raw);
+    return (v && typeof v === 'object' && !Array.isArray(v)) ? v : fallback;
+  } catch (e) { return fallback; }
+}
+function detectLang() {
+  try {
+    const langs = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || ''];
+    for (const l of langs) {
+      const s = String(l || '').toLowerCase();
+      if (s.startsWith('kk')) return 'kk';
+      if (s.startsWith('ru')) return 'ru';
+      if (s.startsWith('en')) return 'en';
+    }
+  } catch (e) {}
+  return 'en';
+}
+
+// ===================== Plurals =====================
+function pluralRu(n, one, few, many) {
+  const a = Math.abs(n) % 100, b = a % 10;
+  if (a > 10 && a < 20) return many;
+  if (b > 1 && b < 5) return few;
+  if (b === 1) return one;
+  return many;
+}
+const ruLines = (n) => `${n} ${pluralRu(n, 'строка', 'строки', 'строк')}`;
+const ruLinesGen = (n) => `${n} ${pluralRu(n, 'строку', 'строки', 'строк')}`;
+const ruBananas = (n) => `${n} ${pluralRu(n, 'банан', 'банана', 'бананов')}`;
+
+// Full UI Dictionary (EN / KK / RU) — informal "you" (сен / ты) everywhere
+const UI = {
+  en: {
+    appTitle: "🐵 Jungle Coder",
+    levelBtn: (id) => `Level ${id} / 100 ▾`,
+    tutorial: "📖 Tutorial",
+    hint: "💡 Hint",
+    settings: "⚙️ Settings",
+    par: (p) => `Best: ${p} ${p === 1 ? 'line' : 'lines'}`,
+    bananasLeft: (n) => n > 0 ? `🍌 ${n} left` : `🍌 0 → 🚪`,
+    clear: "Clear",
+    reset: "↺ Reset",
+    run: "▶ RUN",
+    stop: "■ STOP",
+    placeholder: "Tap commands above or type code here...",
+    tutOk: "Got it! Let's Play",
+    settingsTitle: "⚙️ Settings",
+    lblLang: "🌐 Language",
+    lblSpeed: "⚡ Monkey Speed",
+    lblSound: "🔊 Sound Effects",
+    lblUnlock: "🔓 Unlock All 100 Levels (for parents)",
+    normal: "Normal", fast: "Fast",
+    on: "ON", off: "OFF",
+    mapTitle: "🗺️ Select World & Level (100 Levels)",
+    locked: "🔒 Locked",
+    fullOnly: "🔒 Full version",
+    demoTitle: "🔒 Full version",
+    demoText: "You finished the free demo. Great job! The full version has all 100 levels: jumps over water, if / else, while loops and your own commands with def. Ask a grown-up about the full version of Jungle Coder.",
+    demoOk: "OK",
+    winHeader: "🎉 Level Complete!",
+    winText: (lines, par) => `Solved in ${lines} ${lines === 1 ? 'line' : 'lines'} (Best: ${par}).`,
+    replay: "↺ Replay",
+    nextLevel: "Next Level ➡",
+    running: "Running...",
+    stopped: "Stopped.",
+    lineNow: (n) => `▶ line ${n}`,
+    allCollected: "Awesome! You reached the door with all the bananas!",
+    stillLeft: (n) => `Almost! Still ${n} ${n === 1 ? 'banana' : 'bananas'} left. Try again!`,
+    goToDoor: "All bananas collected! Now walk to the door 🚪",
+    errObstacle: "Bonk! The monkey hit an obstacle or the edge.",
+    errJump: "Splash! There is nowhere safe to land after jump().",
+    errBudget: "Your program never stops! Too many steps — check your loops.",
+    errAt: (n, m) => `Line ${n}: ${m}`,
+    errUnknown: (c) => `unknown command "${c}"`,
+    errCond: (c) => `unknown condition "${c}"`,
+    errUnclosedBrace: "this { is never closed — add a } below it.",
+    errExtraBrace: "this } has no matching { — remove it.",
+    errUnclosedParen: "this ( is never closed — add a ).",
+    errExtraParen: "this ) has no matching (.",
+    errNeedParens: (c) => `write ${c}() with round brackets.`,
+    errNeedNumber: "put a number in the brackets, like repeat(3).",
+    errNeedBrace: "a { is missing here.",
+    errElse: "else must come right after the } of an if.",
+    errUnexpected: (c) => `I don't understand "${c}".`,
+    errNoArgs: (c) => `${c}() doesn't take a number.`,
+    errDefName: (c) => `"${c}" is already a built-in command — pick another name.`,
+    errDeep: "a trick calls itself too many times.",
+    hintPrefix: "💡 Hint: ",
+    newPill: "NEW",
+    conceptTip: (c) => `⭐ Try solving it with ${c} for 3 stars!`,
+    concepts: { repeat: "repeat", nestedLoop: "a loop inside a loop", jump: "jump()", if: "if", ifElse: "if / else", while: "while", def: "def", nestedIf: "an if inside an if" },
+    kbdOn: "⌨ Keyboard", kbdOff: "⌨ Hide keyboard",
+    undo: "↶ Undo", newLine: "↵", backspace: "⌫", block: "{ }",
+    gateTitle: "👪 For parents",
+    gateQ: (a, b) => `To unlock all levels, answer: ${a} × ${b} = ?`,
+    gateOk: "OK", gateCancel: "Cancel", gateWrong: "Not quite — ask a grown-up!",
+    endTitle: "🏆 You are a Jungle Grand Master!",
+    endText: (s) => `You finished all 100 levels and collected ${s} of 300 stars. The monkey is proud of you — you can now really code!`,
+    endBtn: "🗺️ Level map",
+    endReplay: "Collect more ⭐ — replay any level!"
+  },
+  kk: {
+    appTitle: "🐵 Джунгли кодері",
+    levelBtn: (id) => `Деңгей ${id} / 100 ▾`,
+    tutorial: "📖 Сабақ",
+    hint: "💡 Кеңес",
+    settings: "⚙️ Баптаулар",
+    par: (p) => `Үздік нәтиже: ${p} жол`,
+    bananasLeft: (n) => n > 0 ? `🍌 ${n} қалды` : `🍌 0 → 🚪`,
+    clear: "Тазалау",
+    reset: "↺ Қайта",
+    run: "▶ ІСКЕ ҚОС",
+    stop: "■ ТОҚТАТ",
+    placeholder: "Жоғарыдағы командаларды бас немесе код жаз...",
+    tutOk: "Түсіндім! Ойнайық",
+    settingsTitle: "⚙️ Баптаулар",
+    lblLang: "🌐 Тіл",
+    lblSpeed: "⚡ Маймыл жылдамдығы",
+    lblSound: "🔊 Дыбыс әсерлері",
+    lblUnlock: "🔓 Барлық 100 деңгейді ашу (ата-анаға)",
+    normal: "Қалыпты", fast: "Жылдам",
+    on: "ҚОСУЛЫ", off: "ӨШІРУЛІ",
+    mapTitle: "🗺️ Әлем мен деңгейді таңда (100 деңгей)",
+    locked: "🔒 Жабық",
+    fullOnly: "🔒 Толық нұсқада",
+    demoTitle: "🔒 Толық нұсқа",
+    demoText: "Тегін демо нұсқаны аяқтадың. Жарайсың! Толық нұсқада 100 деңгейдің бәрі бар: судан секіру, if / else, while циклдері және def арқылы өз командаларың. Jungle Coder толық нұсқасы туралы үлкендерден сұра.",
+    demoOk: "Жарайды",
+    winHeader: "🎉 Деңгей аяқталды!",
+    winText: (lines, par) => `${lines} жолда шештің (Үздік нәтиже: ${par}).`,
+    replay: "↺ Қайта ойнау",
+    nextLevel: "Келесі деңгей ➡",
+    running: "Орындалуда...",
+    stopped: "Тоқтатылды.",
+    lineNow: (n) => `▶ ${n}-жол`,
+    allCollected: "Жарайсың! Барлық бананды жинап, есікке жеттің!",
+    stillLeft: (n) => `Аз қалды! Тағы ${n} банан жинау керек. Қайта байқап көр!`,
+    goToDoor: "Барлық банан жиналды! Енді есікке бар 🚪",
+    errObstacle: "Ой! Маймыл кедергіге немесе шетке соғылды.",
+    errJump: "Шолп! jump() кейін қонатын қауіпсіз орын жоқ.",
+    errBudget: "Бағдарламаң тоқтамайды! Қадам тым көп — циклдеріңді тексер.",
+    errAt: (n, m) => `${n}-жол: ${m}`,
+    errUnknown: (c) => `белгісіз команда "${c}"`,
+    errCond: (c) => `белгісіз шарт "${c}"`,
+    errUnclosedBrace: "бұл { жабылмаған — астына } қос.",
+    errExtraBrace: "бұл } артық — оны өшір.",
+    errUnclosedParen: "бұл ( жабылмаған — ) қос.",
+    errExtraParen: "бұл ) артық.",
+    errNeedParens: (c) => `${c}() деп жақшамен жаз.`,
+    errNeedNumber: "жақшаға сан жаз, мысалы repeat(3).",
+    errNeedBrace: "мұнда { жетіспейді.",
+    errElse: "else тек if блогының } белгісінен кейін келеді.",
+    errUnexpected: (c) => `"${c}" дегенді түсінбедім.`,
+    errNoArgs: (c) => `${c}() командасына сан керек емес.`,
+    errDefName: (c) => `"${c}" — дайын команда, басқа ат таңда.`,
+    errDeep: "трюк өзін-өзі тым көп шақырып жатыр.",
+    hintPrefix: "💡 Кеңес: ",
+    newPill: "ЖАҢА",
+    conceptTip: (c) => `⭐ 3 жұлдыз алу үшін ${c} қолданып көр!`,
+    concepts: { repeat: "repeat", nestedLoop: "цикл ішіндегі циклді", jump: "jump()", if: "if", ifElse: "if / else", while: "while", def: "def", nestedIf: "if ішіндегі if-ті" },
+    kbdOn: "⌨ Пернетақта", kbdOff: "⌨ Пернетақтаны жасыр",
+    undo: "↶ Болдырма", newLine: "↵", backspace: "⌫", block: "{ }",
+    gateTitle: "👪 Ата-аналарға",
+    gateQ: (a, b) => `Барлық деңгейді ашу үшін жауап бер: ${a} × ${b} = ?`,
+    gateOk: "OK", gateCancel: "Бас тарту", gateWrong: "Дұрыс емес — үлкендерден сұра!",
+    endTitle: "🏆 Сен — Джунглидің ұлы шеберісің!",
+    endText: (s) => `Сен барлық 100 деңгейден өтіп, 300 жұлдыздың ${s} жұлдызын жинадың. Маймыл сені мақтан тұтады — енді сен шынымен код жаза аласың!`,
+    endBtn: "🗺️ Деңгейлер картасы",
+    endReplay: "Көбірек ⭐ жина — кез келген деңгейді қайта ойна!"
+  },
+  ru: {
+    appTitle: "🐵 Джунгли Кодер",
+    levelBtn: (id) => `Уровень ${id} / 100 ▾`,
+    tutorial: "📖 Урок",
+    hint: "💡 Подсказка",
+    settings: "⚙️ Настройки",
+    par: (p) => `Рекорд: ${ruLines(p)}`,
+    bananasLeft: (n) => n > 0 ? `🍌 осталось: ${n}` : `🍌 0 → 🚪`,
+    clear: "Очистить",
+    reset: "↺ Сброс",
+    run: "▶ ЗАПУСК",
+    stop: "■ СТОП",
+    placeholder: "Нажимай команды сверху или пиши код здесь...",
+    tutOk: "Понятно! Играем",
+    settingsTitle: "⚙️ Настройки",
+    lblLang: "🌐 Язык",
+    lblSpeed: "⚡ Скорость обезьянки",
+    lblSound: "🔊 Звуковые эффекты",
+    lblUnlock: "🔓 Открыть все 100 уровней (для родителей)",
+    normal: "Обычная", fast: "Быстрая",
+    on: "ВКЛ", off: "ВЫКЛ",
+    mapTitle: "🗺️ Выбор мира и уровня (100 уровней)",
+    locked: "🔒 Закрыто",
+    fullOnly: "🔒 В полной версии",
+    demoTitle: "🔒 Полная версия",
+    demoText: "Бесплатная демо-версия пройдена. Молодец! В полной версии все 100 уровней: прыжки через воду, if / else, циклы while и свои команды через def. Спроси взрослых о полной версии Jungle Coder.",
+    demoOk: "Хорошо",
+    winHeader: "🎉 Уровень пройден!",
+    winText: (lines, par) => `Решено за ${ruLinesGen(lines)} (Рекорд: ${ruLines(par)}).`,
+    replay: "↺ Повторить",
+    nextLevel: "Следующий ➡",
+    running: "Выполняется...",
+    stopped: "Остановлено.",
+    lineNow: (n) => `▶ строка ${n}`,
+    allCollected: "Отлично! Все бананы собраны, и ты у двери!",
+    stillLeft: (n) => `Почти! Осталось собрать ещё ${ruBananas(n)}. Попробуй ещё раз!`,
+    goToDoor: "Все бананы собраны! Теперь дойди до двери 🚪",
+    errObstacle: "Ой! Обезьянка врезалась в препятствие или край.",
+    errJump: "Бульк! После jump() негде безопасно приземлиться.",
+    errBudget: "Твоя программа не останавливается! Слишком много шагов — проверь циклы.",
+    errAt: (n, m) => `Строка ${n}: ${m}`,
+    errUnknown: (c) => `неизвестная команда «${c}»`,
+    errCond: (c) => `неизвестное условие «${c}»`,
+    errUnclosedBrace: "эта { не закрыта — добавь } ниже.",
+    errExtraBrace: "лишняя } — её нечем открыть, удали её.",
+    errUnclosedParen: "эта ( не закрыта — добавь ).",
+    errExtraParen: "лишняя ).",
+    errNeedParens: (c) => `пиши ${c}() с круглыми скобками.`,
+    errNeedNumber: "напиши число в скобках, например repeat(3).",
+    errNeedBrace: "здесь не хватает {.",
+    errElse: "else должен стоять сразу после } от if.",
+    errUnexpected: (c) => `не понимаю «${c}».`,
+    errNoArgs: (c) => `команде ${c}() число не нужно.`,
+    errDefName: (c) => `«${c}» — это готовая команда, выбери другое имя.`,
+    errDeep: "трюк вызывает сам себя слишком много раз.",
+    hintPrefix: "💡 Подсказка: ",
+    newPill: "НОВОЕ",
+    conceptTip: (c) => `⭐ Попробуй решить с помощью ${c}, чтобы получить 3 звезды!`,
+    concepts: { repeat: "repeat", nestedLoop: "цикла внутри цикла", jump: "jump()", if: "if", ifElse: "if / else", while: "while", def: "def", nestedIf: "if внутри if" },
+    kbdOn: "⌨ Клавиатура", kbdOff: "⌨ Скрыть клавиатуру",
+    undo: "↶ Отменить", newLine: "↵", backspace: "⌫", block: "{ }",
+    gateTitle: "👪 Для родителей",
+    gateQ: (a, b) => `Чтобы открыть все уровни, ответь: ${a} × ${b} = ?`,
+    gateOk: "OK", gateCancel: "Отмена", gateWrong: "Неверно — попроси взрослого!",
+    endTitle: "🏆 Ты — Великий мастер джунглей!",
+    endText: (s) => `Все 100 уровней пройдены! Звёзд собрано: ${s} из 300. Обезьянка гордится тобой — теперь ты по-настоящему умеешь программировать!`,
+    endBtn: "🗺️ Карта уровней",
+    endReplay: "Собери больше ⭐ — переиграй любой уровень!"
+  }
+};
+
+// ===================== Concepts per world =====================
+const WORLD_CONCEPTS = { 1: [], 2: ['repeat'], 3: ['nestedLoop'], 4: ['jump'], 5: ['if'], 6: ['ifElse'], 7: ['while'], 8: ['def'], 9: ['while', 'ifElse'], 10: ['while', 'nestedIf'] };
+function levelConcepts(lvl) { return lvl.concepts || WORLD_CONCEPTS[lvl.world] || []; }
+
+// ===================== Engine (pure, no DOM) =====================
+const LIMITS = { actions: 500, ops: 5000, depth: 40, yieldEvery: 200 };
+const BUILTINS = { step: true, turnLeft: true, turnRight: true, jump: true };
+const CONDS = { atGoal: true, waterAhead: true, obstacleAhead: true, pathClear: true };
+
+class JCError extends Error {
+  constructor(key, args, line) { super(key); this.key = key; this.args = args || []; this.line = line || 0; }
+}
+
+function tokenize(text) {
+  const toks = [];
+  let line = 1, i = 0;
+  const isIdStart = (ch) => /[\p{L}_]/u.test(ch);
+  const isId = (ch) => /[\p{L}\p{N}_]/u.test(ch);
+  while (i < text.length) {
+    const ch = text[i];
+    if (ch === '\n') { line++; i++; continue; }
+    if (/\s/.test(ch)) { i++; continue; }
+    if (ch === '/' && text[i + 1] === '/') { while (i < text.length && text[i] !== '\n') i++; continue; }
+    if (isIdStart(ch)) {
+      let j = i; while (j < text.length && isId(text[j])) j++;
+      toks.push({ t: 'id', v: text.slice(i, j), line }); i = j; continue;
+    }
+    if (/[0-9]/.test(ch)) {
+      let j = i; while (j < text.length && /[0-9]/.test(text[j])) j++;
+      toks.push({ t: 'num', v: Math.min(parseInt(text.slice(i, j), 10), 1e12), line }); i = j; continue;
+    }
+    if ('(){}!;'.includes(ch)) { toks.push({ t: ch, v: ch, line }); i++; continue; }
+    throw new JCError('unexpected', [ch], line);
+  }
+  return toks;
+}
+
+function checkBrackets(toks) {
+  const stack = [];
+  for (const tk of toks) {
+    if (tk.t === '{' || tk.t === '(') stack.push(tk);
+    else if (tk.t === '}' || tk.t === ')') {
+      const want = tk.t === '}' ? '{' : '(';
+      if (!stack.length) throw new JCError(tk.t === '}' ? 'extraBrace' : 'extraParen', [], tk.line);
+      const top = stack[stack.length - 1];
+      if (top.t !== want) {
+        if (top.t === '(') throw new JCError('unclosedParen', [], top.line);
+        throw new JCError('extraParen', [], tk.line);
+      }
+      stack.pop();
+    }
+  }
+  if (stack.length) {
+    const top = stack[stack.length - 1];
+    throw new JCError(top.t === '{' ? 'unclosedBrace' : 'unclosedParen', [], top.line);
+  }
+}
+
+function parseProgram(text) {
+  const toks = tokenize(String(text || ''));
+  checkBrackets(toks);
+  let p = 0;
+  const lastLine = () => (toks.length ? toks[Math.min(p, toks.length - 1)].line : 1);
+  const peek = () => toks[p];
+  function expect(t, key, args) {
+    const tk = toks[p];
+    if (!tk || tk.t !== t) throw new JCError(key || 'unexpected', args || [tk ? tk.v : t], tk ? tk.line : lastLine());
+    p++; return tk;
+  }
+  function parseBlock() {
+    expect('{', 'needBrace');
+    const body = [];
+    while (p < toks.length && toks[p].t !== '}') {
+      if (toks[p].t === ';') { p++; continue; }
+      body.push(parseStmt());
+    }
+    expect('}', 'unclosedBrace');
+    return body;
+  }
+  function parseCond() {
+    let neg = false;
+    while (peek() && peek().t === '!') { neg = !neg; p++; }
+    const tk = peek();
+    if (!tk || tk.t !== 'id') throw new JCError('unexpected', [tk ? tk.v : ')'], tk ? tk.line : lastLine());
+    p++;
+    if (tk.v === 'true' || tk.v === 'false') return { name: tk.v, neg, line: tk.line };
+    if (peek() && peek().t === '(') { p++; expect(')', 'unexpected'); }
+    if (!CONDS[tk.v]) throw new JCError('unknownCond', [tk.v + '()'], tk.line);
+    return { name: tk.v, neg, line: tk.line };
+  }
+  function parseStmt() {
+    const tk = toks[p++];
+    if (tk.t !== 'id') throw new JCError(tk.t === '}' ? 'extraBrace' : 'unexpected', [tk.v], tk.line);
+    const line = tk.line;
+    switch (tk.v) {
+      case 'repeat': {
+        expect('(', 'needNumber');
+        const n = expect('num', 'needNumber').v;
+        expect(')', 'needNumber');
+        return { type: 'repeat', count: n, body: parseBlock(), line };
+      }
+      case 'while': {
+        expect('(', 'unexpected', ['while']);
+        const cond = parseCond();
+        expect(')', 'unexpected');
+        return { type: 'while', cond, body: parseBlock(), line };
+      }
+      case 'if': {
+        expect('(', 'unexpected', ['if']);
+        const cond = parseCond();
+        expect(')', 'unexpected');
+        const thenBody = parseBlock();
+        let elseBody = [], elseIf = false, elseLine = 0;
+        if (peek() && peek().t === 'id' && peek().v === 'else') {
+          elseLine = peek().line; p++;
+          if (peek() && peek().t === 'id' && peek().v === 'if') { elseBody = [parseStmt()]; elseIf = true; }
+          else elseBody = parseBlock();
+        }
+        return { type: 'if', cond, thenBody, elseBody, elseIf, elseLine, line };
+      }
+      case 'else': throw new JCError('elseNoIf', [], line);
+      case 'def': {
+        const nameTk = expect('id', 'unexpected', ['def']);
+        if (BUILTINS[nameTk.v] || nameTk.v === 'repeat' || nameTk.v === 'while' || nameTk.v === 'if' || nameTk.v === 'def') throw new JCError('defName', [nameTk.v], line);
+        expect('(', 'needParens', [nameTk.v]); expect(')', 'needParens', [nameTk.v]);
+        return { type: 'def', name: nameTk.v, body: parseBlock(), line };
+      }
+      default: {
+        if (!peek() || peek().t !== '(') throw new JCError('needParens', [tk.v], line);
+        p++;
+        let arg = null;
+        if (peek() && peek().t === 'num') arg = toks[p++].v;
+        expect(')', 'unexpected');
+        if (peek() && peek().t === ';') p++;
+        return { type: 'cmd', name: tk.v, arg, line };
+      }
+    }
+  }
+  const ast = [];
+  while (p < toks.length) {
+    if (toks[p].t === ';') { p++; continue; }
+    ast.push(parseStmt());
+  }
+  // collect defs (anywhere), then validate every command name
+  const defs = {};
+  (function collect(list) {
+    for (const st of list) {
+      if (st.type === 'def') { defs[st.name] = st.body; collect(st.body); }
+      else if (st.type === 'repeat' || st.type === 'while') collect(st.body);
+      else if (st.type === 'if') { collect(st.thenBody); collect(st.elseBody); }
+    }
+  })(ast);
+  (function validate(list) {
+    for (const st of list) {
+      if (st.type === 'cmd') {
+        if (!BUILTINS[st.name] && !defs[st.name]) throw new JCError('unknownCmd', [st.name + '()'], st.line);
+        if (st.arg !== null && st.name !== 'step') throw new JCError('noArgs', [st.name], st.line);
+      } else if (st.type === 'def' || st.type === 'repeat' || st.type === 'while') validate(st.body);
+      else if (st.type === 'if') { validate(st.thenBody); validate(st.elseBody); }
+    }
+  })(ast);
+  return { ast, defs };
+}
+
+// Lines as they look when the code is written one statement per line (blank lines / comments don't count)
+function countLines(list) {
+  let n = 0;
+  for (const st of list) {
+    if (st.type === 'cmd') n += 1;
+    else if (st.type === 'repeat' || st.type === 'while' || st.type === 'def') n += 2 + countLines(st.body);
+    else if (st.type === 'if') {
+      if (!st.elseBody.length) n += 2 + countLines(st.thenBody);
+      else if (st.elseIf) n += 1 + countLines(st.thenBody) + countLines(st.elseBody);
+      else n += 3 + countLines(st.thenBody) + countLines(st.elseBody);
+    }
+  }
+  return n;
+}
+
+// Which concepts does a program actually use (following calls into defined tricks)?
+function programConcepts(prog) {
+  const found = {};
+  const active = {};
+  function walk(list, loopDepth, ifDepth) {
+    for (const st of list) {
+      if (st.type === 'repeat' || st.type === 'while') {
+        found[st.type] = true;
+        if (loopDepth > 0) found.nestedLoop = true;
+        walk(st.body, loopDepth + 1, ifDepth);
+      } else if (st.type === 'if') {
+        found.if = true;
+        if (st.elseBody.length) found.ifElse = true;
+        if (ifDepth > 0) found.nestedIf = true;
+        walk(st.thenBody, loopDepth, ifDepth + 1);
+        walk(st.elseBody, loopDepth, ifDepth + 1);
+      } else if (st.type === 'cmd') {
+        if (st.name === 'jump') found.jump = true;
+        if (prog.defs[st.name] && !BUILTINS[st.name]) {
+          found.def = true;
+          const key = st.name + ':' + (loopDepth > 0 ? 1 : 0) + ':' + (ifDepth > 0 ? 1 : 0);
+          if (!active[key]) { active[key] = true; walk(prog.defs[st.name], loopDepth, ifDepth); }
+        }
+      }
+    }
+  }
+  walk(prog.ast, 0, 0);
+  return found;
+}
+function missingConcepts(prog, lvl) {
+  const found = programConcepts(prog);
+  return levelConcepts(lvl).filter(c => !found[c]);
+}
+
+function passableIn(lvl, r, c) { return r >= 0 && r < 8 && c >= 0 && c < 8 && lvl.grid[r][c] === '.'; }
+
+function makeWorld(lvl, door) {
+  return {
+    lvl, r: lvl.start[0], c: lvl.start[1], d: lvl.start[2],
+    bananas: new Set(lvl.bananas.map(b => b[0] + ',' + b[1])),
+    door: door ? { r: door.r, c: door.c } : null,
+    finished: false, actions: 0, ops: 0, lastYield: 0
+  };
+}
+function atDoor(W) { return !!W.door && W.r === W.door.r && W.c === W.door.c; }
+
+function evalCond(cond, W) {
+  let v;
+  const [dr, dc] = DIRS[W.d];
+  const nr = W.r + dr, nc = W.c + dc;
+  const inB = nr >= 0 && nr < 8 && nc >= 0 && nc < 8;
+  switch (cond.name) {
+    case 'true': v = true; break;
+    case 'false': v = false; break;
+    case 'atGoal': v = W.bananas.size === 0; break;
+    case 'obstacleAhead': v = !inB || W.lvl.grid[nr][nc] !== '.'; break;
+    case 'waterAhead': v = inB && W.lvl.grid[nr][nc] === 'W'; break;
+    case 'pathClear': v = passableIn(W.lvl, nr, nc); break;
+    default: throw new JCError('unknownCond', [cond.name + '()'], cond.line);
+  }
+  return cond.neg ? !v : v;
+}
+
+function tick(W, line) {
+  if (++W.ops > LIMITS.ops) throw new JCError('budget', [], line);
+}
+
+function* moveTo(W, nr, nc, kind, line) {
+  if (++W.actions > LIMITS.actions) throw new JCError('budget', [], line);
+  W.r = nr; W.c = nc;
+  const key = nr + ',' + nc;
+  let collected = null;
+  if (W.bananas.has(key)) { W.bananas.delete(key); collected = key; }
+  yield { ev: 'move', kind, collected, line };
+  if (W.bananas.size === 0 && atDoor(W)) { W.finished = true; yield { ev: 'finish', line }; }
+}
+
+function* execBlock(list, W, defs, depth) {
+  for (const st of list) {
+    if (W.finished) return;
+    tick(W, st.line);
+    if (st.type === 'def') continue;
+    if (st.type === 'repeat') {
+      for (let k = 0; k < st.count; k++) {
+        tick(W, st.line);
+        if (W.ops - W.lastYield >= LIMITS.yieldEvery) { W.lastYield = W.ops; yield { ev: 'tick', line: st.line }; }
+        yield* execBlock(st.body, W, defs, depth);
+        if (W.finished) return;
+      }
+    } else if (st.type === 'while') {
+      const seen = new Set();
+      for (;;) {
+        tick(W, st.line);
+        if (W.ops - W.lastYield >= LIMITS.yieldEvery) { W.lastYield = W.ops; yield { ev: 'tick', line: st.line }; }
+        if (!evalCond(st.cond, W)) break;
+        // The body only depends on where the monkey is, so a repeated situation means "forever".
+        const key = W.r + ',' + W.c + ',' + W.d + ',' + W.bananas.size;
+        if (seen.has(key)) throw new JCError('budget', [], st.line);
+        seen.add(key);
+        yield* execBlock(st.body, W, defs, depth);
+        if (W.finished) return;
+      }
+    } else if (st.type === 'if') {
+      if (evalCond(st.cond, W)) yield* execBlock(st.thenBody, W, defs, depth);
+      else yield* execBlock(st.elseBody, W, defs, depth);
+    } else if (st.type === 'cmd') {
+      yield { ev: 'line', line: st.line };
+      const name = st.name;
+      if (name === 'step') {
+        const n = st.arg === null ? 1 : st.arg;
+        for (let k = 0; k < n; k++) {
+          if (W.finished) return;
+          const [dr, dc] = DIRS[W.d];
+          const nr = W.r + dr, nc = W.c + dc;
+          if (!passableIn(W.lvl, nr, nc)) throw new JCError('obstacle', [], st.line);
+          yield* moveTo(W, nr, nc, 'step', st.line);
+        }
+      } else if (name === 'turnLeft' || name === 'turnRight') {
+        if (++W.actions > LIMITS.actions) throw new JCError('budget', [], st.line);
+        W.d = (W.d + (name === 'turnLeft' ? 3 : 1)) % 4;
+        yield { ev: 'move', kind: 'turn', collected: null, line: st.line };
+      } else if (name === 'jump') {
+        const [dr, dc] = DIRS[W.d];
+        const nr = W.r + 2 * dr, nc = W.c + 2 * dc;
+        if (!passableIn(W.lvl, nr, nc)) throw new JCError('jump', [], st.line);
+        yield* moveTo(W, nr, nc, 'jump', st.line);
+      } else if (defs[name]) {
+        if (depth >= LIMITS.depth) throw new JCError('deep', [], st.line);
+        yield* execBlock(defs[name], W, defs, depth + 1);
+      } else {
+        throw new JCError('unknownCmd', [name + '()'], st.line);
+      }
+    }
+  }
+}
+
+// Runs a program to the end without animation. Used for door placement (and by tests).
+function runHeadless(lvl, code, door) {
+  const res = { ok: false, finished: false, error: null, lines: 0, bananasLeft: lvl.bananas.length, end: null, actions: 0, ops: 0, prog: null };
+  let W = null;
+  try {
+    const prog = parseProgram(code);
+    res.prog = prog;
+    res.lines = countLines(prog.ast);
+    W = makeWorld(lvl, door);
+    const gen = execBlock(prog.ast, W, prog.defs, 0);
+    while (!gen.next().done) { /* run */ }
+    res.ok = true;
+  } catch (e) {
+    if (!(e instanceof JCError)) throw e;
+    res.error = e;
+  }
+  if (W) {
+    res.finished = W.finished; res.bananasLeft = W.bananas.size;
+    res.end = { r: W.r, c: W.c, d: W.d }; res.actions = W.actions; res.ops = W.ops;
+  }
+  return res;
+}
+
+// ---------- Exit door ----------
+function levelMoves(lvl) { return { right: lvl.id >= 3, left: lvl.id >= 4, jump: lvl.id >= 31 }; }
+
+// Commands from one (r,c,d) state: step(n) / turn / jump, each costs 1 command.
+function nextStates(lvl, s, mv) {
+  const out = [];
+  const [dr, dc] = DIRS[s.d];
+  for (let n = 1; n < 8; n++) {
+    const r = s.r + dr * n, c = s.c + dc * n;
+    if (!passableIn(lvl, r, c)) break;
+    out.push({ r, c, d: s.d, cmd: `step(${n})` });
+  }
+  if (mv.right) out.push({ r: s.r, c: s.c, d: (s.d + 1) % 4, cmd: 'turnRight()' });
+  if (mv.left) out.push({ r: s.r, c: s.c, d: (s.d + 3) % 4, cmd: 'turnLeft()' });
+  if (mv.jump && passableIn(lvl, s.r + 2 * dr, s.c + 2 * dc)) out.push({ r: s.r + 2 * dr, c: s.c + 2 * dc, d: s.d, cmd: 'jump()' });
+  return out;
+}
+// BFS over (r,c,d); returns per-tile minimal command count and the command path.
+function commandBFS(lvl, from) {
+  const mv = levelMoves(lvl);
+  const key = (s) => s.r * 32 + s.c * 4 + s.d;
+  const prev = new Map();
+  prev.set(key(from), null);
+  const tiles = {};
+  let frontier = [from], dist = 0;
+  tiles[from.r + ',' + from.c] = { cost: 0, path: [] };
+  const pathOf = (s) => { const p = []; let k = key(s); while (prev.get(k)) { const e = prev.get(k); p.unshift(e.cmd); k = e.k; } return p; };
+  while (frontier.length) {
+    dist++;
+    const nf = [];
+    for (const s of frontier) {
+      for (const n of nextStates(lvl, s, mv)) {
+        const k = key(n);
+        if (prev.has(k)) continue;
+        prev.set(k, { k: key(s), cmd: n.cmd });
+        nf.push(n);
+        const tk = n.r + ',' + n.c;
+        if (!tiles[tk]) tiles[tk] = { cost: dist, path: pathOf(n) };
+      }
+    }
+    frontier = nf;
+  }
+  return tiles;
+}
+
+const doorCache = {};
+function doorInfo(lvl) {
+  if (doorCache[lvl.id]) return doorCache[lvl.id];
+  const sol = runHeadless(lvl, lvl.solution || '', null);
+  const startState = { r: lvl.start[0], c: lvl.start[1], d: lvl.start[2] };
+  const end = (sol.ok && sol.bananasLeft === 0 && sol.end) ? sol.end : startState;
+  const fromStart = commandBFS(lvl, startState);
+  const fromEnd = commandBFS(lvl, end);
+  const isBanana = (r, c) => lvl.bananas.some(b => b[0] === r && b[1] === c);
+  const all = [];
+  for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+    const k = r + ',' + c;
+    if (lvl.grid[r][c] !== '.' || isBanana(r, c)) continue;
+    if (r === lvl.start[0] && c === lvl.start[1]) continue;
+    if (!fromStart[k] || !fromEnd[k] || fromEnd[k].cost < 1) continue;
+    all.push({ r, c, cost: fromEnd[k].cost, path: fromEnd[k].path });
+  }
+  let candidates = all.filter(x => x.cost <= 2);
+  let fallback = false;
+  if (!candidates.length && all.length) {
+    const min = Math.min(...all.map(x => x.cost));
+    candidates = all.filter(x => x.cost === min);
+    fallback = true;
+  }
+  doorCache[lvl.id] = { candidates, end, fallback, solutionOk: sol.ok && sol.bananasLeft === 0 };
+  return doorCache[lvl.id];
+}
+function pickDoor(lvl) {
+  const cands = doorInfo(lvl).candidates;
+  if (!cands.length) return null;
+  const d = cands[Math.floor(Math.random() * cands.length)];
+  return { r: d.r, c: d.c, cost: d.cost };
+}
+
+function computeStars(lines, effPar, missing) {
+  let stars = lines <= effPar ? 3 : (lines <= effPar + 3 ? 2 : 1);
+  if (missing.length) stars = Math.min(stars, 2);
+  return stars;
+}
+
+// ===================== UI =====================
+// Progressive Command Chips: each chip unlocks at `minLevel`. "‸" marks where the cursor goes.
+const COMMAND_CHIPS = [
+  { label: "step(1)", ins: "step(1)", cls: "act", minLevel: 1 },
+  { label: "step(2)", ins: "step(2)", cls: "act", minLevel: 1 },
+  { label: "step(3)", ins: "step(3)", cls: "act", minLevel: 1 },
+  { label: "step(4)", ins: "step(4)", cls: "act", minLevel: 1 },
+  { label: "turnRight()", ins: "turnRight()", cls: "act", minLevel: 3 },
+  { label: "turnLeft()", ins: "turnLeft()", cls: "act", minLevel: 4 },
+  { label: "repeat(3) { }", ins: "repeat(3) {\n  ‸\n}", cls: "ctrl", minLevel: 11 },
+  { label: "jump()", ins: "jump()", cls: "act", minLevel: 31 },
+  { label: "if (waterAhead())", ins: "if (waterAhead()) {\n  ‸\n}", cls: "ctrl", minLevel: 41 },
+  { label: "else", ins: "@else", cls: "ctrl", minLevel: 41 },
+  { label: "if (obstacleAhead())", ins: "if (obstacleAhead()) {\n  ‸\n}", cls: "ctrl", minLevel: 46 },
+  { label: "if (pathClear())", ins: "if (pathClear()) {\n  ‸\n}", cls: "ctrl", minLevel: 58 },
+  { label: "while (!atGoal())", ins: "while (!atGoal()) {\n  ‸\n}", cls: "ctrl", minLevel: 61 },
+  { label: "def @N()", ins: "def @N() {\n  ‸\n}", cls: "ctrl", minLevel: 71 },
+  { label: "@N()", ins: "@N()", cls: "act", minLevel: 71 }
+];
+const EDIT_CHIPS = [
+  { id: 'block', act: 'block' }, { id: 'newLine', act: 'newline' },
+  { id: 'num-', label: "n−1", act: 'dec' }, { id: 'num+', label: "n+1", act: 'inc' },
+  { id: 'backspace', act: 'back' }, { id: 'undo', act: 'undo' }
+];
+
+let currentIdx = 0;
+let demoStarted = false;
+let selectedWorld = 1;
+let isRunning = false;
+let runToken = 0;
+let simState = null;
+let currentDoor = null;
+
+const DEFAULT_SETTINGS = { lang: detectLang(), fast: false, sound: true };
+let settings = Object.assign({}, DEFAULT_SETTINGS, lsJSON('jc100_settings', {}));
+if (!UI[settings.lang]) settings.lang = DEFAULT_SETTINGS.lang;
+let progress = Object.assign({ unlocked: 1, stars: {}, unlockAll: false, seenTuts: {} }, lsJSON('jc100_progress', {}));
+if (!progress.stars || typeof progress.stars !== 'object') progress.stars = {};
+if (!progress.seenTuts || typeof progress.seenTuts !== 'object') progress.seenTuts = {};
+progress.unlocked = Math.max(1, Math.min(100, parseInt(progress.unlocked, 10) || 1));
+
+const t = () => UI[settings.lang] || UI.en;
+
+// ---------- Edition: full or demo. build.sh injects window.JC_EDITION = 'demo' for the demo APK ----------
+const DEMO = (typeof window !== 'undefined' && window.JC_EDITION === 'demo');
+const DEMO_MAX = 20;   // demo: levels 1..20 (worlds 1-2) playable
+function demoLocked(levelId) { return DEMO && levelId > DEMO_MAX; }
+function showDemoEnd() {
+  const tr = t();
+  $('demoTitle').textContent = tr.demoTitle;
+  $('demoText').textContent = tr.demoText;
+  $('demoOk').textContent = tr.demoOk;
+  $('demoModal').classList.add('open');
+}
+const loc = (obj) => obj[settings.lang] || obj.en;
+
+const $ = (id) => document.getElementById(id);
+const boardEl = $('board');
+const codeInput = $('codeInput');
+const gutter = $('gutter');
+const statusMsg = $('statusMsg');
+const bananaCount = $('bananaCount');
+const levelTitle = $('levelTitle');
+const parLabel = $('parLabel');
+const levelMapBtn = $('levelMapBtn');
+const totalStarsEl = $('totalStars');
+const tapBar = $('tapBar');
+const lineNowEl = $('lineNow');
+
+let audioCtx = null;
+function beep(freq, dur = 0.09, type = 'sine') {
+  if (!settings.sound) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.12, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + dur);
+  } catch (e) {}
+}
+
+function saveSettings() { lsSet('jc100_settings', JSON.stringify(settings)); }
+function saveProgress() { lsSet('jc100_progress', JSON.stringify(progress)); updateStarHeader(); }
+function totalStars() { return Object.values(progress.stars).reduce((a, b) => a + (Number(b) || 0), 0); }
+function updateStarHeader() { totalStarsEl.textContent = `⭐ ${totalStars()} / 300`; }
+
+function monkeySVG() {
+  // Body stays upright; only the golden arrow (#dirArrow) rotates.
+  return `<svg viewBox="0 0 100 100">
+    <circle cx="20" cy="52" r="14" fill="#78350f"/>
+    <circle cx="80" cy="52" r="14" fill="#78350f"/>
+    <circle cx="50" cy="54" r="30" fill="#92400e"/>
+    <ellipse cx="50" cy="64" rx="20" ry="15" fill="#fde68a"/>
+    <circle cx="39" cy="48" r="5" fill="#111827"/>
+    <circle cx="61" cy="48" r="5" fill="#111827"/>
+    <path d="M40 66 Q50 75 60 66" stroke="#78350f" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <g id="dirArrow"><polygon points="50,0 63,16 37,16" fill="#facc15" stroke="#854d0e" stroke-width="3"/></g>
+  </svg>`;
+}
+
+// ---------- Editor helpers ----------
+let undoStack = [];
+let lastEditorState = null;
+let typingBurst = false, typingTimer = null;
+const snapshot = () => ({ v: codeInput.value, s: codeInput.selectionStart, e: codeInput.selectionEnd });
+function pushUndo(state) {
+  if (!state) return;
+  const top = undoStack[undoStack.length - 1];
+  if (top && top.v === state.v) return;
+  undoStack.push(state);
+  if (undoStack.length > 200) undoStack.shift();
+}
+function resetUndo() { undoStack = []; lastEditorState = snapshot(); typingBurst = false; }
+function setEditor(value, caret) {
+  codeInput.value = value;
+  try { codeInput.setSelectionRange(caret, caret); } catch (e) {}
+  lastEditorState = snapshot();
+  updateGutter();
+}
+function applyEdit(fn) {
+  pushUndo(lastEditorState || snapshot());
+  const r = fn(codeInput.value, codeInput.selectionStart, codeInput.selectionEnd);
+  if (!r) return;
+  setEditor(r.value, r.caret);
+  if (!keyboardOn()) { try { codeInput.focus({ preventScroll: true }); } catch (e) {} }
+  beep(500, 0.04);
+}
+function braceDepth(text) {
+  let d = 0;
+  for (const ch of text) { if (ch === '{') d++; else if (ch === '}') d = Math.max(0, d - 1); }
+  return d;
+}
+const lineStartOf = (v, pos) => v.lastIndexOf('\n', pos - 1) + 1;
+const lineEndOf = (v, pos) => { const i = v.indexOf('\n', pos); return i < 0 ? v.length : i; };
+
+// Insert a snippet as its own line(s) at the cursor, with indentation. "‸" marks the caret.
+function insertSnippet(v, selS, selE, snippet) {
+  if (selE > selS) { v = v.slice(0, selS) + v.slice(selE); selE = selS; }
+  const ls = lineStartOf(v, selS), le = lineEndOf(v, selS);
+  const cur = v.slice(ls, le);
+  let before, after, at;
+  if (cur.trim() === '') {           // empty line: fill it
+    at = ls; before = v.slice(0, ls); after = v.slice(le);
+  } else if (v.slice(ls, selS).trim() === '') { // caret before the text: put the snippet above this line
+    at = ls; before = v.slice(0, ls); after = '\n' + v.slice(ls);
+  } else {                          // otherwise: new line below the current one
+    at = le; before = v.slice(0, le) + '\n'; after = v.slice(le);
+  }
+  const indent = '  '.repeat(braceDepth(before));
+  const lines = snippet.split('\n').map((l, i) => indent + l);
+  let text = lines.join('\n');
+  let caret = text.indexOf('‸');
+  if (caret >= 0) text = text.replace('‸', ''); else caret = text.length;
+  return { value: before + text + after, caret: before.length + caret };
+}
+function insertElse(v, selS) {
+  // Turn the "}" closing an if into "} else { ‸ }"
+  let ls = lineStartOf(v, selS), le = lineEndOf(v, selS);
+  let cur = v.slice(ls, le);
+  if (cur.trim() === '' && ls > 0) { // caret on an empty line just below "}"
+    const pls = lineStartOf(v, ls - 1);
+    if (v.slice(pls, ls - 1).trim() === '}') { v = v.slice(0, ls - 1) + v.slice(le); le = ls - 1; ls = pls; cur = v.slice(ls, le); }
+  }
+  if (cur.trim() === '}') {
+    const indent = cur.match(/^\s*/)[0];
+    const ins = ' else {\n' + indent + '  ';
+    const tail = '\n' + indent + '}';
+    return { value: v.slice(0, le) + ins + tail + v.slice(le), caret: le + ins.length };
+  }
+  return insertSnippet(v, selS, selS, 'else {\n  ‸\n}');
+}
+function insertBlock(v, selS) {
+  const ls = lineStartOf(v, selS), le = lineEndOf(v, selS);
+  const cur = v.slice(ls, le);
+  if (cur.trim() === '' || /\{\s*$/.test(cur)) return insertSnippet(v, selS, selS, '{\n  ‸\n}');
+  const indent = cur.match(/^\s*/)[0];
+  const textEnd = ls + cur.replace(/\s+$/, '').length;
+  const ins = ' {\n' + indent + '  ';
+  return { value: v.slice(0, textEnd) + ins + '\n' + indent + '}' + v.slice(le), caret: textEnd + ins.length };
+}
+function insertNewline(v, selS, selE) {
+  const before = v.slice(0, selS);
+  const indent = '  '.repeat(braceDepth(before));
+  const ins = '\n' + indent;
+  return { value: before + ins + v.slice(selE), caret: selS + ins.length };
+}
+function smartBackspace(v, selS, selE) {
+  if (selE > selS) return { value: v.slice(0, selS) + v.slice(selE), caret: selS };
+  if (selS === 0) return null;
+  const ls = lineStartOf(v, selS);
+  const head = v.slice(ls, selS);
+  if (head.trim() === '') { // only indentation before caret: join with previous line
+    const cut = ls > 0 ? ls - 1 : 0;
+    return { value: v.slice(0, cut) + v.slice(selS), caret: cut };
+  }
+  const m = head.match(/([\p{L}_][\p{L}\p{N}_]*\s*\(\s*\d*\s*\)\s*;?|\s+)$/u); // a whole command like turnRight()
+  const n = m ? m[0].length : 1;
+  return { value: v.slice(0, selS - n) + v.slice(selS), caret: selS - n };
+}
+function bumpNumber(v, selS, delta) {
+  const ls = lineStartOf(v, selS), le = lineEndOf(v, selS);
+  const cur = v.slice(ls, le);
+  const m = cur.match(/\d+/);
+  if (!m) return null;
+  const n = Math.max(1, Math.min(99, parseInt(m[0], 10) + delta));
+  const nl = cur.slice(0, m.index) + n + cur.slice(m.index + m[0].length);
+  return { value: v.slice(0, ls) + nl + v.slice(le), caret: Math.min(ls + nl.length, selS + (String(n).length - m[0].length)) };
+}
+function undo() {
+  if (!undoStack.length) return;
+  const s = undoStack.pop();
+  codeInput.value = s.v;
+  try { codeInput.setSelectionRange(s.s, s.e); } catch (e) {}
+  lastEditorState = s; typingBurst = false;
+  updateGutter();
+  beep(400, 0.04);
+}
+
+let kbdOn = null;
+function isTouch() {
+  try { return ('ontouchstart' in window) || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches); } catch (e) { return false; }
+}
+function keyboardOn() { return !!kbdOn; }
+function setKeyboard(on) {
+  kbdOn = on;
+  codeInput.setAttribute('inputmode', on ? 'text' : 'none');
+  const b = $('kbdBtn');
+  if (b) { b.textContent = on ? t().kbdOff : t().kbdOn; b.classList.toggle('active', on); }
+  if (on) { try { codeInput.blur(); codeInput.focus(); } catch (e) {} }
+  else { try { codeInput.blur(); } catch (e) {} }
+}
+
+function defNameFor(lvl) {
+  const m = (lvl.hint && lvl.hint.en || '').match(/def\s+([A-Za-z_]\w*)\s*\(/);
+  return m ? m[1] : 'climb';
+}
+
+function renderTapBar(levelId) {
+  tapBar.innerHTML = '';
+  const lvl = LEVELS[levelId - 1];
+  const dn = defNameFor(lvl);
+  COMMAND_CHIPS.forEach(ch => {
+    if (levelId < ch.minLevel) return;
+    const btn = document.createElement('button');
+    const isNew = (levelId === ch.minLevel && ch.minLevel > 1) || (levelId === 1 && ch.label === 'step(1)');
+    btn.className = `chip ${ch.cls}` + (isNew ? ' is-new' : '');
+    btn.textContent = ch.label.replace('@N', dn);
+    if (isNew) {
+      const pill = document.createElement('span');
+      pill.className = 'new-pill';
+      pill.textContent = t().newPill;
+      btn.appendChild(pill);
+    }
+    btn.onclick = () => {
+      if (isRunning) return;
+      if (ch.ins === '@else') applyEdit((v, s) => insertElse(v, s));
+      else applyEdit((v, s, e) => insertSnippet(v, s, e, ch.ins.replace(/@N/g, dn)));
+    };
+    tapBar.appendChild(btn);
+  });
+  const sep = document.createElement('span');
+  sep.className = 'chip-sep';
+  tapBar.appendChild(sep);
+  EDIT_CHIPS.forEach(ec => {
+    if (ec.act === 'block' && levelId < 11) return;
+    const btn = document.createElement('button');
+    btn.className = 'chip edit';
+    btn.textContent = ec.label || t()[ec.id];
+    btn.onclick = () => {
+      if (isRunning) return;
+      if (ec.act === 'undo') return undo();
+      applyEdit((v, s, e) => {
+        if (ec.act === 'block') return insertBlock(v, s);
+        if (ec.act === 'newline') return insertNewline(v, s, e);
+        if (ec.act === 'back') return smartBackspace(v, s, e);
+        if (ec.act === 'inc') return bumpNumber(v, s, +1);
+        if (ec.act === 'dec') return bumpNumber(v, s, -1);
+        return null;
+      });
+    };
+    tapBar.appendChild(btn);
+  });
+  const kb = document.createElement('button');
+  kb.id = 'kbdBtn';
+  kb.className = 'chip edit kbd' + (keyboardOn() ? ' active' : '');
+  kb.textContent = keyboardOn() ? t().kbdOff : t().kbdOn;
+  kb.onclick = () => setKeyboard(!keyboardOn());
+  tapBar.appendChild(kb);
+}
+
+function updateGutter(activeLine, errLine) {
+  if (!gutter) return;
+  const n = Math.max(1, codeInput.value.split('\n').length);
+  let html = '';
+  for (let i = 1; i <= n; i++) {
+    const cls = i === activeLine ? ' class="on"' : (i === errLine ? ' class="err"' : '');
+    html += `<div${cls}>${i === activeLine ? '▶' : i}</div>`;
+  }
+  gutter.innerHTML = html;
+  gutter.scrollTop = codeInput.scrollTop;
+}
+function showLine(n) {
+  updateGutter(n, 0);
+  if (lineNowEl) lineNowEl.textContent = n ? t().lineNow(n) : '';
+}
+
+function getLatestTutorialId(levelId) {
+  const keys = Object.keys(TUTORIALS).map(Number).sort((a, b) => a - b);
+  let best = 1;
+  for (const k of keys) if (k <= levelId) best = k;
+  return best;
+}
+
+function showTutorial(tutId) {
+  const tut = TUTORIALS[tutId];
+  if (!tut) return;
+  $('tutModalHeader').textContent = t().tutorial;
+  $('tutBadge').textContent = loc(tut.badge);
+  $('tutTitle').textContent = loc(tut.title);
+  $('tutBody').textContent = loc(tut.body);
+  $('tutExample').textContent = tut.example;
+  $('tutOkBtn').textContent = t().tutOk;
+  $('tutModal').classList.add('open');
+  progress.seenTuts[tutId] = true;
+  saveProgress();
+}
+
+function effectivePar(lvl) { return lvl.par + (currentDoor ? currentDoor.cost : 0); }
+
+function applyLanguageUI() {
+  const tr = t();
+  try { document.documentElement.lang = settings.lang; } catch (e) {}
+  $('appTitle').textContent = tr.appTitle;
+  $('tutorialBtn').textContent = tr.tutorial;
+  $('hintBtn').textContent = tr.hint;
+  $('settingsBtn').textContent = tr.settings;
+  $('clearBtn').textContent = tr.clear;
+  $('resetBtn').textContent = tr.reset;
+  $('runBtn').textContent = isRunning ? tr.stop : tr.run;
+  codeInput.placeholder = tr.placeholder;
+  $('settingsTitle').textContent = tr.settingsTitle;
+  $('lblLang').textContent = tr.lblLang;
+  $('lblSpeed').textContent = tr.lblSpeed;
+  $('lblSound').textContent = tr.lblSound;
+  $('lblUnlock').textContent = tr.lblUnlock;
+  $('speedBtn').textContent = settings.fast ? tr.fast : tr.normal;
+  $('soundBtn').textContent = settings.sound ? tr.on : tr.off;
+  $('unlockAllBtn').textContent = progress.unlockAll ? tr.on : tr.off;
+  $('mapTitle').textContent = tr.mapTitle;
+  $('winHeader').textContent = tr.winHeader;
+  $('replayBtn').textContent = tr.replay;
+  $('nextLevelBtn').textContent = tr.nextLevel;
+  $('gateTitle').textContent = tr.gateTitle;
+  $('gateOk').textContent = tr.gateOk;
+  $('gateCancel').textContent = tr.gateCancel;
+  $('endTitle').textContent = tr.endTitle;
+  $('endMapBtn').textContent = tr.endBtn;
+
+  document.querySelectorAll('.lang-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.lang === settings.lang);
+  });
+
+  const lvl = LEVELS[currentIdx];
+  if (lvl) {
+    const world = WORLDS[lvl.world - 1];
+    levelMapBtn.textContent = tr.levelBtn(lvl.id);
+    levelTitle.textContent = `W${lvl.world}: ${loc(world.name)} — ${loc(lvl.title)}`;
+    parLabel.textContent = tr.par(effectivePar(lvl));
+    if (simState) bananaCount.textContent = tr.bananasLeft(simState.bananas.size);
+    setStatus(loc(lvl.hint), '');
+    renderTapBar(lvl.id);
+  }
+}
+
+// keepDoor = true for Reset / Replay (same door so the child can iterate)
+function loadLevel(idx, keepCode = false, autoTut = true, keepDoor = false) {
+  if (demoLocked(idx + 1)) {
+    if (demoStarted) { showDemoEnd(); return; }
+    idx = DEMO_MAX - 1;   // app start with saved progress beyond the demo
+  }
+  demoStarted = true;
+  stopProgram(true);
+  currentIdx = Math.max(0, Math.min(LEVELS.length - 1, idx));
+  const lvl = LEVELS[currentIdx];
+  selectedWorld = lvl.world;
+  if (!keepDoor || !currentDoor) currentDoor = pickDoor(lvl);
+
+  if (!keepCode) {
+    const saved = lsGet('jc100_code_' + lvl.id);
+    codeInput.value = (saved !== null && saved !== undefined) ? saved : (lvl.starter || '');
+    resetUndo();
+  }
+
+  simState = makeWorld(lvl, currentDoor);
+  renderBoard();
+  applyLanguageUI();
+  showLine(0);
+
+  if (autoTut && TUTORIALS[lvl.id] && !progress.seenTuts[lvl.id]) showTutorial(lvl.id);
+}
+
+function renderBoard() {
+  const lvl = LEVELS[currentIdx];
+  boardEl.innerHTML = '';
+  for (let r = 0; r < 8; r++) {
+    for (let c = 0; c < 8; c++) {
+      const ch = lvl.grid[r][c];
+      const cell = document.createElement('div');
+      cell.className = 'cell ' + (ch === 'W' ? 'water' : ((r + c) % 2 === 0 ? 'grass-a' : 'grass-b'));
+      cell.dataset.rc = r + ',' + c;
+      if (ch === 'T') cell.innerHTML = '<span class="prop">🌴</span>';
+      else if (ch === 'R') cell.innerHTML = '<span class="prop">🪨</span>';
+      else if (simState.bananas.has(r + ',' + c)) cell.innerHTML = '<span class="banana">🍌</span>';
+      else if (currentDoor && currentDoor.r === r && currentDoor.c === c) cell.innerHTML = '<span class="door">🚪</span>';
+      boardEl.appendChild(cell);
+    }
+  }
+  const m = document.createElement('div');
+  m.id = 'monkey';
+  m.innerHTML = monkeySVG();
+  boardEl.appendChild(m);
+  positionMonkey();
+  bananaCount.textContent = t().bananasLeft(simState.bananas.size);
+}
+
+function positionMonkey() {
+  const m = $('monkey');
+  if (!m) return;
+  m.style.left = (simState.c * 12.5) + '%';
+  m.style.top = (simState.r * 12.5) + '%';
+  const a = m.querySelector('#dirArrow');
+  if (a) a.style.transform = `rotate(${simState.d * 90}deg)`;
+}
+
+function setStatus(msg, cls) {
+  statusMsg.textContent = msg;
+  statusMsg.className = 'status-msg ' + (cls || '');
+}
+
+function errorText(e) {
+  const tr = t();
+  const a = e.args || [];
+  const map = {
+    obstacle: () => tr.errObstacle, jump: () => tr.errJump, budget: () => tr.errBudget,
+    unknownCmd: () => tr.errUnknown(a[0]), unknownCond: () => tr.errCond(a[0]),
+    unclosedBrace: () => tr.errUnclosedBrace, extraBrace: () => tr.errExtraBrace,
+    unclosedParen: () => tr.errUnclosedParen, extraParen: () => tr.errExtraParen,
+    needParens: () => tr.errNeedParens(a[0]), needNumber: () => tr.errNeedNumber,
+    needBrace: () => tr.errNeedBrace, elseNoIf: () => tr.errElse,
+    unexpected: () => tr.errUnexpected(a[0]), noArgs: () => tr.errNoArgs(a[0]),
+    defName: () => tr.errDefName(a[0]), deep: () => tr.errDeep
+  };
+  const msg = (map[e.key] || (() => String(e.message)))();
+  return e.line ? tr.errAt(e.line, msg) : msg;
+}
+
+const sleep = (ms) => new Promise(res => setTimeout(res, ms));
+
+function setRunUI(running) {
+  const b = $('runBtn');
+  b.textContent = running ? t().stop : t().run;
+  b.classList.toggle('btn-danger', running);
+  b.classList.toggle('btn-primary', !running);
+  codeInput.readOnly = running;
+  tapBar.classList.toggle('disabled', running);
+}
+
+function stopProgram(silent) {
+  if (!isRunning) return;
+  isRunning = false;
+  runToken++;
+  setRunUI(false);
+  showLine(0);
+  if (!silent) setStatus(t().stopped, '');
+}
+
+async function runProgram() {
+  if (isRunning) { stopProgram(false); return; }
+  const lvl = LEVELS[currentIdx];
+  const tr = t();
+  lsSet('jc100_code_' + lvl.id, codeInput.value);
+
+  simState = makeWorld(lvl, currentDoor);
+  renderBoard();
+
+  let prog;
+  try { prog = parseProgram(codeInput.value); }
+  catch (e) {
+    if (!(e instanceof JCError)) throw e;
+    setStatus(errorText(e), 'err'); updateGutter(0, e.line); beep(180, 0.2, 'sawtooth');
+    return;
+  }
+
+  isRunning = true;
+  const token = ++runToken;
+  setRunUI(true);
+  setStatus(tr.running, '');
+  const W = simState;
+  const gen = execBlock(prog.ast, W, prog.defs, 0);
+  const alive = () => isRunning && token === runToken;
+  try {
+    for (;;) {
+      if (!alive()) return;
+      const step = gen.next();
+      if (step.done) break;
+      const ev = step.value;
+      if (ev.ev === 'line') showLine(ev.line);
+      else if (ev.ev === 'tick') await sleep(0);
+      else if (ev.ev === 'move') {
+        positionMonkey();
+        if (ev.kind === 'turn') beep(460, 0.05);
+        else if (ev.kind === 'jump') beep(620, 0.1);
+        else beep(340, 0.05);
+        if (ev.collected) {
+          const cell = boardEl.querySelector(`[data-rc="${ev.collected}"]`);
+          if (cell) cell.innerHTML = '';
+          bananaCount.textContent = tr.bananasLeft(W.bananas.size);
+          beep(880, 0.12, 'triangle');
+        }
+        await sleep(settings.fast ? 85 : 240);
+      } else if (ev.ev === 'finish') break;
+    }
+    if (!alive()) return;
+    if (W.finished) {
+      const lines = countLines(prog.ast);
+      const effPar = effectivePar(lvl);
+      const missing = missingConcepts(prog, lvl);
+      const stars = computeStars(lines, effPar, missing);
+      progress.stars[lvl.id] = Math.max(progress.stars[lvl.id] || 0, stars);
+      if (lvl.id + 1 > progress.unlocked) progress.unlocked = Math.min(100, lvl.id + 1);
+      saveProgress();
+      setStatus(tr.allCollected, 'ok');
+      beep(523, 0.1); setTimeout(() => beep(659, 0.1), 100); setTimeout(() => beep(784, 0.18), 200);
+      showWin(stars, lines, effPar, missing);
+    } else if (W.bananas.size > 0) {
+      setStatus(tr.stillLeft(W.bananas.size), 'err');
+      beep(200, 0.18, 'sawtooth');
+    } else {
+      setStatus(tr.goToDoor, 'warn');
+      beep(300, 0.15, 'triangle');
+    }
+  } catch (err) {
+    if (!(err instanceof JCError)) { setStatus(String(err && err.message || err), 'err'); }
+    else { setStatus(errorText(err), 'err'); if (err.line) updateGutter(0, err.line); }
+    beep(180, 0.2, 'sawtooth');
+  } finally {
+    if (token === runToken) {
+      isRunning = false;
+      setRunUI(false);
+      if (lineNowEl) lineNowEl.textContent = '';
+      if (!statusMsg.className.includes('err')) updateGutter(0, 0);
+    }
+  }
+}
+
+function showWin(stars, lines, par, missing) {
+  const tr = t();
+  $('winStars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+  $('winText').textContent = tr.winText(lines, par);
+  const tip = $('winTip');
+  tip.textContent = missing && missing.length ? tr.conceptTip(missing.map(c => tr.concepts[c] || c).join(' + ')) : '';
+  tip.style.display = tip.textContent ? 'block' : 'none';
+  const last = currentIdx >= LEVELS.length - 1;
+  $('nextLevelBtn').style.display = last ? 'none' : 'inline-flex';
+  $('winModal').classList.add('open');
+  if (last) setTimeout(showEnding, 900);
+}
+
+function showEnding() {
+  const tr = t();
+  $('winModal').classList.remove('open');
+  $('endTitle').textContent = tr.endTitle;
+  $('endText').textContent = tr.endText(totalStars());
+  $('endSub').textContent = tr.endReplay;
+  $('endModal').classList.add('open');
+  beep(523, 0.12); setTimeout(() => beep(659, 0.12), 150); setTimeout(() => beep(784, 0.12), 300); setTimeout(() => beep(1046, 0.3), 450);
+}
+
+// ---------- Parent gate ----------
+let gateAnswer = null;
+function openGate() {
+  const a = 6 + Math.floor(Math.random() * 4), b = 6 + Math.floor(Math.random() * 4);
+  gateAnswer = a * b;
+  $('gateQ').textContent = t().gateQ(a, b);
+  $('gateMsg').textContent = '';
+  $('gateInput').value = '';
+  $('gateModal').classList.add('open');
+  try { $('gateInput').focus(); } catch (e) {}
+}
+function closeGate() { $('gateModal').classList.remove('open'); gateAnswer = null; }
+function checkGate() {
+  if (gateAnswer !== null && parseInt($('gateInput').value, 10) === gateAnswer) {
+    closeGate();
+    progress.unlockAll = true;
+    saveProgress();
+    applyLanguageUI();
+  } else {
+    $('gateMsg').textContent = t().gateWrong;
+    $('gateInput').value = '';
+    beep(200, 0.15, 'sawtooth');
+  }
+}
+
+// Event Listeners
+$('runBtn').onclick = runProgram;
+$('resetBtn').onclick = () => loadLevel(currentIdx, true, false, true);
+$('clearBtn').onclick = () => { if (isRunning) return; applyEdit(() => ({ value: '', caret: 0 })); };
+$('hintBtn').onclick = () => setStatus(t().hintPrefix + loc(LEVELS[currentIdx].hint), 'ok');
+$('tutorialBtn').onclick = () => showTutorial(getLatestTutorialId(LEVELS[currentIdx].id));
+$('tutOkBtn').onclick = () => $('tutModal').classList.remove('open');
+$('closeTutX').onclick = () => $('tutModal').classList.remove('open');
+
+codeInput.addEventListener('input', () => {
+  if (!typingBurst) { pushUndo(lastEditorState); typingBurst = true; }
+  clearTimeout(typingTimer);
+  typingTimer = setTimeout(() => { typingBurst = false; }, 900);
+  lastEditorState = snapshot();
+  updateGutter();
+});
+codeInput.addEventListener('scroll', () => { if (gutter) gutter.scrollTop = codeInput.scrollTop; });
+['click', 'keyup', 'select'].forEach(evt => codeInput.addEventListener(evt, () => { if (!typingBurst) lastEditorState = snapshot(); }));
+codeInput.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && !e.shiftKey && (e.key === 'z' || e.key === 'Z')) { e.preventDefault(); undo(); }
+  else if (e.key === 'Tab') { e.preventDefault(); applyEdit((v, s, en) => ({ value: v.slice(0, s) + '  ' + v.slice(en), caret: s + 2 })); }
+  else if (e.key === 'Enter' && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.isComposing) {
+    e.preventDefault(); applyEdit((v, s, en) => insertNewline(v, s, en));
+  }
+});
+
+// Settings Modal
+const settingsModal = $('settingsModal');
+$('settingsBtn').onclick = () => { applyLanguageUI(); settingsModal.classList.add('open'); };
+$('closeSettingsBtn').onclick = () => settingsModal.classList.remove('open');
+document.querySelectorAll('.lang-btn').forEach(btn => {
+  btn.onclick = () => { settings.lang = btn.dataset.lang; saveSettings(); applyLanguageUI(); };
+});
+$('speedBtn').onclick = () => { settings.fast = !settings.fast; saveSettings(); applyLanguageUI(); };
+$('soundBtn').onclick = () => { settings.sound = !settings.sound; saveSettings(); applyLanguageUI(); };
+$('unlockAllBtn').onclick = () => {
+  if (progress.unlockAll) { progress.unlockAll = false; saveProgress(); applyLanguageUI(); }
+  else openGate();
+};
+$('gateOk').onclick = checkGate;
+$('gateCancel').onclick = closeGate;
+$('gateInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); checkGate(); } });
+
+$('replayBtn').onclick = () => { $('winModal').classList.remove('open'); loadLevel(currentIdx, true, false, true); };
+$('nextLevelBtn').onclick = () => { $('winModal').classList.remove('open'); loadLevel(currentIdx + 1, false, true); };
+$('endMapBtn').onclick = () => { $('endModal').classList.remove('open'); renderMapModal(LEVELS[currentIdx].world); mapModal.classList.add('open'); };
+$('endCloseBtn').onclick = () => $('endModal').classList.remove('open');
+
+// Map Modal
+const mapModal = $('mapModal');
+function renderMapModal(worldId) {
+  selectedWorld = worldId;
+  const tabs = $('worldTabs');
+  tabs.innerHTML = '';
+  WORLDS.forEach(w => {
+    const b = document.createElement('button');
+    b.className = 'wtab' + (w.id === worldId ? ' active' : '');
+    b.textContent = `W${w.id}: ${loc(w.name)}`;
+    b.onclick = () => renderMapModal(w.id);
+    tabs.appendChild(b);
+  });
+  $('worldDesc').textContent = loc(WORLDS[worldId - 1].desc);
+  const grid = $('lvlGrid');
+  grid.innerHTML = '';
+  LEVELS.filter(l => l.world === worldId).forEach(l => {
+    const demoLock = demoLocked(l.id);
+    const locked = demoLock || (!progress.unlockAll && l.id > progress.unlocked);
+    const st = progress.stars[l.id] || 0;
+    const div = document.createElement('button');
+    div.className = 'lvl-tile' + (l.id === LEVELS[currentIdx].id ? ' current' : '') + (locked ? ' locked' : '');
+    div.innerHTML = `<div style="font-weight:800;">#${l.id} ${loc(l.title)}</div><div class="stars">${locked ? (demoLock ? t().fullOnly : t().locked) : ('⭐'.repeat(st) + '☆'.repeat(3 - st))}</div>`;
+    if (!locked) {
+      div.onclick = () => { mapModal.classList.remove('open'); loadLevel(l.id - 1, false, true); };
+    }
+    grid.appendChild(div);
+  });
+}
+levelMapBtn.onclick = () => { renderMapModal(LEVELS[currentIdx].world); mapModal.classList.add('open'); };
+$('closeMapBtn').onclick = () => mapModal.classList.remove('open');
+
+kbdOn = !isTouch();
+codeInput.setAttribute('inputmode', kbdOn ? 'text' : 'none');
+updateStarHeader();
+$('demoOk').onclick = () => $('demoModal').classList.remove('open');
+loadLevel(Math.min(progress.unlocked - 1, 99), false, true);
+</script>
+</body>
+</html>
